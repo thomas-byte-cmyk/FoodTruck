@@ -91,7 +91,7 @@
   .persos b { font-family: "DM Serif Display", serif; font-weight: 400; font-size: 24px; display: block; }
 
   /* SERVICE */
-  #ecran-service { padding: 0; overflow-y: auto; background: var(--creme2); }
+  #ecran-service { padding: 0; overflow-y: auto; background: #E4E8EB; }
   .hud {
     display: flex; justify-content: space-between; align-items: center;
     background: var(--bleu); color: white; font-weight: 900; font-size: 17px;
@@ -102,18 +102,19 @@
   .hud .pause { background: rgba(255,255,255,.18); border-radius: 10px; padding: 2px 12px; cursor: pointer; }
   @keyframes clignote { from { opacity: .35; } to { opacity: 1; } }
 
-  .dehors { position: relative; height: 142px; overflow: hidden; background: linear-gradient(#1C2A6B 0%, #2B3FA8 70%, #3A4FB8 100%); }
+  #ecran-service > * { flex: none; }
+  .dehors { position: relative; height: clamp(150px, calc(100dvh - 470px), 250px); overflow: hidden; background: #DCE5EE; }
   .dehors .decor { position: absolute; inset: 0; }
   .dehors .decor svg { width: 100%; height: 100%; display: block; }
-  .file { position: absolute; left: 0; right: 0; bottom: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; padding: 0 6px; }
-  .client { position: relative; height: 140px; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; cursor: pointer; }
-  .client .perso-svg { width: 60px; height: 78px; transition: transform .15s; }
+  .file { position: absolute; left: 0; right: 0; bottom: 2px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; padding: 0 6px; }
+  .client { position: relative; height: 118px; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; cursor: pointer; }
+  .client .perso-svg { width: 58px; height: 74px; transition: transform .15s; }
   .client.sel .perso-svg { transform: translateY(-4px) scale(1.06); filter: drop-shadow(0 0 6px #FFD27A); }
   .client .mini-ardoise {
-    position: absolute; top: 4px; left: 2px; right: 2px;
+    position: absolute; top: 0; left: 4px; right: 4px;
     background: var(--ardoise); border: 3px solid var(--bois); border-radius: 6px;
-    color: white; text-align: center; padding: 2px 2px 4px;
-    font-size: 15px; line-height: 1.15; min-height: 40px;
+    color: white; text-align: center; padding: 1px 2px 3px;
+    font-size: 14px; line-height: 1.1; min-height: 38px; box-shadow: 0 2px 4px rgba(0,0,0,.3);
   }
   .client.sel .mini-ardoise { border-color: #FFD27A; box-shadow: 0 0 0 2px #FFD27A; }
   .client .patience { height: 5px; background: rgba(255,255,255,.25); border-radius: 3px; margin-top: 3px; overflow: hidden; }
@@ -121,23 +122,22 @@
   .client .nomplat { font-family: "Caveat", cursive; font-size: 15px; line-height: 1; }
   .client.vide { cursor: default; }
 
-  .comptoir-bord { height: 12px; background: linear-gradient(#D8AE76, var(--bois-fonce)); border-top: 2px solid #E8C99A; }
-  .interieur { padding: 6px 8px calc(6px + env(safe-area-inset-bottom)); }
+  .comptoir-bord { height: 8px; background: linear-gradient(#F4F5F6, #9EA5AB); }
+  .interieur { padding: 6px 8px calc(6px + env(safe-area-inset-bottom)); background: repeating-linear-gradient(90deg, #E9ECEE 0 2px, #DFE3E6 2px 4px), #E4E8EB; background-blend-mode: normal; }
 
-  .ligne-commande { display: grid; grid-template-columns: minmax(0, 1fr) 64px; gap: 8px; align-items: stretch; }
+  .ligne-commande { display: block; }
   .ardoise {
-    background: var(--ardoise); color: #F4F1E8; border: 5px solid var(--bois); border-radius: 10px;
-    padding: 2px 10px; min-height: 72px; box-shadow: inset 0 0 12px rgba(0,0,0,.4);
+    background: var(--ardoise); color: #F4F1E8; border: 4px solid var(--bois); border-radius: 10px;
+    padding: 1px 8px 3px; min-height: 52px; box-shadow: inset 0 0 12px rgba(0,0,0,.4);
   }
-  .ardoise .t { font-family: "Caveat", cursive; font-size: 22px; color: #FFD27A; line-height: 1.1; }
-  .ardoise .items { font-family: "Caveat", cursive; font-size: 18px; line-height: 1.1; display: flex; flex-wrap: wrap; gap: 0 10px; }
+  .ardoise .t { font-family: "Caveat", cursive; font-size: 20px; color: #FFD27A; line-height: 1.1; }
+  .ardoise .items { font-family: "Caveat", cursive; font-size: 16.5px; line-height: 1.1; display: flex; flex-wrap: wrap; gap: 0 10px; }
   .ardoise .items span.ok { color: #8FD39A; text-decoration: line-through; }
-  .moi { background: white; border: 2px solid var(--sauge-fonce); border-radius: 12px; overflow: hidden; display: flex; align-items: flex-end; justify-content: center; }
-  .moi svg { width: 100%; height: auto; }
+
 
   .consigne {
     margin: 6px 0 6px; background: var(--orange); color: white; font-weight: 900;
-    border-radius: 12px; padding: 6px 10px; font-size: 15px; line-height: 1.15; min-height: 36px;
+    border-radius: 12px; padding: 5px 10px; font-size: 14px; line-height: 1.15; min-height: 32px;
     display: flex; align-items: center;
   }
   .consigne.ok { background: var(--vert); }
@@ -179,7 +179,7 @@
 
   .ingredients { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; margin-top: 6px; }
   .ing {
-    background: linear-gradient(#F7F7F5, #DADAD6); border: 2px solid #B9B8B2; border-radius: 12px;
+    background: linear-gradient(#FFFFFF, #E2E5E8); border: 2px solid #AEB5BB; border-radius: 10px; box-shadow: 0 2px 0 #9EA5AB;
     text-align: center; padding: 3px 0 1px; cursor: pointer; position: relative;
     transition: opacity .2s, transform .1s;
   }
@@ -189,7 +189,7 @@
   .ing .feu-ico { position: absolute; top: -6px; right: -4px; font-size: 13px; }
   .ingredients.guide .ing { opacity: .38; }
   .ingredients.guide .ing.besoin { opacity: 1; border-color: var(--orange); background: #FFF1DF; box-shadow: 0 0 0 2px var(--orange); animation: pulse .7s infinite alternate; }
-  .stocks { margin-top: 5px; font-size: 13px; text-align: center; color: #6B6455; font-weight: 700; }
+  .stocks { display: none; margin-top: 5px; font-size: 13px; text-align: center; color: #6B6455; font-weight: 700; }
 
   .bulle {
     position: fixed; left: 50%; transform: translateX(-50%); width: min(460px, calc(100% - 20px));
@@ -209,8 +209,16 @@
   @keyframes monte { from { opacity: 1; transform: translateY(0); } to { opacity: 0; transform: translateY(-60px); } }
 
   @media (min-height: 760px) {
-    .dehors { height: 172px; } .client { height: 166px; } .client .perso-svg { width: 74px; height: 96px; }
+    .client { height: 134px; } .client .perso-svg { width: 70px; height: 90px; }
     .feu { height: 72px; } .ing .e { font-size: 26px; } .ardoise { min-height: 84px; }
+  }
+  @media (max-height: 620px) {
+    .ardoise { min-height: 0; } .ardoise .t { font-size: 19px; } .ardoise .items { font-size: 16px; }
+    .feu { height: 52px; } .feu .e { font-size: 22px; }
+    .planche { min-height: 50px; } .assiette { min-height: 44px; font-size: 20px; }
+    .ing .n { display: none; } .ing .e { font-size: 24px; padding: 4px 0; }
+    .stocks { display: none; }
+    .client { height: 104px; } .client .perso-svg { width: 50px; height: 64px; }
   }
   .voile { position: fixed; inset: 0; background: rgba(28,42,107,.88); z-index: 40; display: none; align-items: center; justify-content: center; padding: 18px; }
   .voile .boite { background: var(--creme); border-radius: 22px; padding: 18px; max-width: 440px; width: 100%; max-height: 92%; overflow-y: auto; }
@@ -298,7 +306,6 @@
     <div class="interieur">
       <div class="ligne-commande">
         <div class="ardoise" id="ardoise"></div>
-        <div class="moi" id="moi"></div>
       </div>
       <div class="consigne" id="consigne"></div>
       <div class="ligne-cuisine">
@@ -356,6 +363,7 @@
   <div class="boite" style="text-align:center">
     <h2>Pause café</h2>
     <p class="petit">Le temps est arrêté. Les clients aussi (c'est magique).</p>
+    <p class="petit" id="pause-stocks"></p>
     <button class="btn orange" id="btn-reprendre">Reprendre le service</button>
     <button class="btn" id="btn-revoir-tuto">Revoir comment on sert</button>
     <button class="btn gris" id="btn-abandon">Fermer le camion (fin du service)</button>
@@ -526,18 +534,51 @@ function svgCamion() {
 </svg>`;
 }
 
-function svgDehors() {
-  const ampoules = Array.from({ length: 22 }, (_, i) => `<circle cx="${i * 19 + 6}" cy="${18 + Math.sin(i / 3.5 * Math.PI) * 6}" r="3" fill="${["#FFD27A","#E8833A","#C8423B","#7CE08F"][i % 4]}"><animate attributeName="opacity" values="1;.4;1" dur="${1.2 + (i % 4) * .3}s" repeatCount="indefinite"/></circle>`).join("");
-  return `<svg viewBox="0 0 400 172" preserveAspectRatio="xMidYMax slice" xmlns="http://www.w3.org/2000/svg">
-    ${ampoules}
-    <g opacity=".5">
-      <path d="M10 120 L40 92 L70 120Z" fill="#7A4A2A"/><rect x="16" y="120" width="48" height="34" fill="#9C6A3E"/><rect x="28" y="128" width="24" height="12" fill="#FFD27A"/>
-      <path d="M300 116 L336 86 L372 116Z" fill="#7A4A2A"/><rect x="306" y="116" width="60" height="38" fill="#9C6A3E"/><rect x="318" y="124" width="36" height="12" fill="#FFD27A"/>
-      <path d="M180 60 L200 30 L220 60 H212 L230 90 H170 L188 60Z" fill="#2E6B47"/><rect x="195" y="90" width="10" height="12" fill="#5B3A22"/>
+function svgScene() {
+  // Le camion vu par les clients, comme sur la photo : remorque blanche, taches orange et moutarde,
+  // intérieur blanc, branche de bois flotté, lampe vert d'eau, ampoule à filament, ardoises sur le comptoir.
+  const lampions = Array.from({ length: 16 }, (_, i) => `<circle cx="${30 + i * 22.6}" cy="${27 + (i % 2) * 2}" r="3.2" fill="${["#E8833A","#E3B23C","#C8423B","#3E9B57","#FFF2C0"][i % 5]}"><animate attributeName="opacity" values="1;.4;1" dur="${1 + (i % 3) * .4}s" repeatCount="indefinite"/></circle>`).join("");
+  const ramequins = x => Array.from({ length: 5 }, (_, i) => `<ellipse cx="${x + i * 7}" cy="128" rx="3.2" ry="2" fill="#fff" stroke="#ccc" stroke-width=".6"/>`).join("");
+  return `<svg viewBox="0 0 400 212" preserveAspectRatio="xMidYMax meet" xmlns="http://www.w3.org/2000/svg">
+    <rect width="400" height="212" fill="#DCE5EE"/>
+    <g fill="#6E8B6B" opacity=".55"><circle cx="20" cy="40" r="34"/><circle cx="70" cy="20" r="30"/><circle cx="350" cy="24" r="36"/><circle cx="395" cy="50" r="30"/></g>
+    <g fill="#fff" opacity=".85"><circle cx="30" cy="20" r="10"/><circle cx="74" cy="4" r="9"/><circle cx="356" cy="6" r="11"/></g>
+    <rect x="14" y="16" width="372" height="190" rx="10" fill="#FDFDFB" stroke="#C9CDD2" stroke-width="2"/>
+    <path d="M14 34 L386 34 L396 18 L4 18Z" fill="#F4F5F2" stroke="#C9CDD2" stroke-width="1.5"/>
+    <rect x="4" y="12" width="392" height="9" rx="4.5" fill="#fff"/>
+    ${lampions}
+    <rect x="30" y="36" width="340" height="88" fill="#F4F1EA" stroke="#B8C9B5" stroke-width="2"/>
+    <ellipse cx="300" cy="58" rx="22" ry="17" fill="#E3B23C" opacity=".75"/>
+    <ellipse cx="95" cy="70" rx="16" ry="20" fill="#E8833A" opacity=".55"/>
+    <rect x="236" y="44" width="34" height="28" fill="#fff" stroke="#ddd"/><rect x="240" y="48" width="26" height="2" fill="#bbb"/><rect x="240" y="53" width="20" height="2" fill="#bbb"/><rect x="240" y="58" width="24" height="2" fill="#bbb"/>
+    <rect x="330" y="46" width="30" height="40" fill="#fff" stroke="#ddd"/><rect x="334" y="50" width="22" height="2" fill="#bbb"/><rect x="334" y="55" width="18" height="2" fill="#bbb"/>
+    <rect x="30" y="100" width="340" height="24" fill="#E4E8EB"/>
+    <g id="g-joueur" transform="translate(118 46)"></g>
+    <g id="g-collegue" transform="translate(206 50)"></g>
+    <path d="M34 44 Q200 34 366 46" stroke="#D8C3A0" stroke-width="7" fill="none" stroke-linecap="round"/>
+    <path d="M120 41 q-6 -8 -12 -9" stroke="#D8C3A0" stroke-width="3" fill="none"/>
+    <path d="M60 42 q4 6 10 8 M330 45 q-4 5 -2 10" stroke="#C9A97A" stroke-width="2" fill="none"/>
+    <line x1="80" y1="42" x2="80" y2="52" stroke="#555"/><path d="M64 66 Q80 46 96 66Z" fill="#3E8C8C"/><ellipse cx="80" cy="66" rx="7" ry="3" fill="#FFE7A8"/>
+    <line x1="196" y1="40" x2="196" y2="56" stroke="#7A6A4A"/><circle cx="196" cy="62" r="7" fill="#FFE2A0" opacity=".9"/><circle cx="196" cy="62" r="11" fill="#FFD27A" opacity=".25"/>
+    <line x1="292" y1="44" x2="292" y2="56" stroke="#555"/><path d="M276 70 Q292 50 308 70Z" fill="#F5F0E3" stroke="#BBB"/><ellipse cx="292" cy="70" rx="7" ry="3" fill="#FFE7A8"/>
+    <g transform="translate(316 62)"><line x1="10" y1="-8" x2="10" y2="0" stroke="#7A6A4A"/><rect x="0" y="0" width="26" height="16" rx="3" fill="#C99A62"/><text x="13" y="11" font-family="Caveat, cursive" font-size="8" fill="#3A2A1A" text-anchor="middle">Commande</text></g>
+    <rect x="24" y="122" width="352" height="10" rx="2" fill="#CFA572"/>
+    <rect x="24" y="130" width="352" height="3" fill="#9C7243"/>
+    ${ramequins(52)}${ramequins(300)}
+    <g transform="translate(100 104)"><rect width="38" height="22" rx="2" fill="#2F3B33" stroke="#C99A62" stroke-width="2"/><text x="19" y="9" font-family="Caveat, cursive" font-size="7" fill="#fff" text-anchor="middle">Mayonnaise</text><text x="19" y="17" font-family="Caveat, cursive" font-size="7" fill="#fff" text-anchor="middle">fines herbes</text></g>
+    <g transform="translate(250 104)"><rect width="36" height="22" rx="2" fill="#2F3B33" stroke="#C99A62" stroke-width="2"/><text x="18" y="14" font-family="Caveat, cursive" font-size="8.5" fill="#fff" text-anchor="middle">Sauce cajun !</text></g>
+    <path d="M14 150 Q40 136 66 154 Q82 182 52 198 L22 204 Q14 202 14 190Z" fill="#E8833A"/>
+    <path d="M386 150 Q358 146 354 170 Q352 196 386 200Z" fill="#E3B23C"/>
+    <g transform="translate(150 150)">
+      <circle cx="10" cy="10" r="9" fill="#E3B23C"/><path d="M4 18 v-9 l8 -6 l8 6 v9z" fill="#fff" stroke="#2B3FA8" stroke-width="1.5"/>
+      <circle cx="7" cy="20" r="2.4" fill="#2B3FA8"/><circle cx="17" cy="20" r="2.4" fill="#2B3FA8"/>
+      <text x="30" y="14" font-family="Nunito, sans-serif" font-weight="900" font-size="12" fill="#2B3FA8" letter-spacing="1.5">LA GRANGE</text>
+      <text x="44" y="25" font-family="Kaushan Script, cursive" font-size="9" fill="#2B3FA8">qui roule…</text>
     </g>
-    <rect x="0" y="150" width="400" height="22" fill="#EEF2FB"/>
+    <rect x="0" y="198" width="400" height="14" fill="#fff"/>
   </svg>`;
 }
+const persoScene = (qui, humeur) => portrait(qui, humeur).replace("<svg ", '<svg width="120" height="150" ');
 
 // ======================================================================
 //  DONNÉES DU JEU (le vrai menu de La Grange qui roule, version Noël)
@@ -576,10 +617,10 @@ const PLATS = {
 const BOISSONS = { cola: 3.0, biere: 4.5, vinchaud: 4.0 };
 
 const LIEUX = [
-  { id: "lons", n: "Marché de Noël de Lons-le-Saunier", place: 30, clients: 18, patience: 1.0, desc: "Le classique. Des familles, des bonnets, du monde sans folie.", debloque: () => true, txtBloque: "" },
-  { id: "dole", n: "Marché de Noël de Dole", place: 55, clients: 26, patience: 0.85, desc: "Beaucoup de monde, mais la place coûte cher et les gens sont pressés.", debloque: s => s.jour >= 3, txtBloque: "Disponible à partir du jour 3" },
-  { id: "boite", n: "Repas de fin d'année d'une entreprise", place: 0, clients: 15, patience: 0.7, pourboire: 1.6, desc: "Pas de place à payer, gros pourboires… mais des cadres affamés très impatients.", debloque: s => s.reputation >= 3.5, txtBloque: "Il faut 3,5 étoiles de réputation" },
-  { id: "village", n: "Réveillon du village", place: 20, clients: 22, patience: 1.3, desc: "Ambiance vin chaud et chorale. Les clients sont patients et adorent la bûche.", debloque: s => s.jour >= 5, txtBloque: "Disponible à partir du jour 5", bonusPlat: "buche" },
+  { id: "lons", n: "Marché de Noël de Lons-le-Saunier", place: 30, clients: 26, patience: 1.0, desc: "Le classique. Des familles, des bonnets, du monde sans folie.", debloque: () => true, txtBloque: "" },
+  { id: "dole", n: "Marché de Noël de Dole", place: 55, clients: 34, patience: 0.85, desc: "Beaucoup de monde, mais la place coûte cher et les gens sont pressés.", debloque: s => s.jour >= 3, txtBloque: "Disponible à partir du jour 3" },
+  { id: "boite", n: "Repas de fin d'année d'une entreprise", place: 0, clients: 22, patience: 0.7, pourboire: 1.6, desc: "Pas de place à payer, gros pourboires… mais des cadres affamés très impatients.", debloque: s => s.reputation >= 3.5, txtBloque: "Il faut 3,5 étoiles de réputation" },
+  { id: "village", n: "Réveillon du village", place: 20, clients: 30, patience: 1.3, desc: "Ambiance vin chaud et chorale. Les clients sont patients et adorent la bûche.", debloque: s => s.jour >= 5, txtBloque: "Disponible à partir du jour 5", bonusPlat: "buche" },
 ];
 
 const EVENEMENTS = [
@@ -724,7 +765,7 @@ function parle(cat, force) {
   }
   $("camion-titre").innerHTML = svgCamion();
   document.querySelectorAll("[data-portrait]").forEach(p => p.innerHTML = portrait(p.dataset.portrait, "content"));
-  $("decor-dehors").innerHTML = svgDehors();
+  $("decor-dehors").innerHTML = svgScene();
 }
 
 // ======================================================================
@@ -853,7 +894,7 @@ function demarrerService() {
     stock: { ...J.achats },
     file: [], selection: null, assiette: [],
     feux: Array.from({ length: nb }, () => null),
-    aVenir: nbClientsPrevu(), prochain: 1,
+    aVenir: nbClientsPrevu(), prochain: 0.3,
     recette: 0, pourboires: 0, boissons: 0, servis: 0, rates: 0, partis: 0, brules: 0, ruptures: 0,
     pereNoelFait: !ev.pereNoel, rushAnnonce: false,
     tutoriel: !S.tutoVu, premierServi: false,
@@ -895,13 +936,20 @@ function tick(dt) {
   const gel = enApprentissage() && V.file.length > 0;
   if (!gel) V.t += dt;
   V.prochain -= dt;
-  if (!gel && V.prochain <= 0 && V.aVenir > 0 && V.file.length < MAX_FILE && V.t < DUREE - 10) {
+  const resteAVendre = Object.values(V.stock).some(q => q > 0);
+  if (!resteAVendre && V.file.length === 0 && V.t > 5) {
+    flash("Plus rien à vendre : on ferme !", "var(--orange)");
+    return finService();
+  }
+  if (!gel && resteAVendre && V.prochain <= 0 && V.file.length < MAX_FILE && V.t < DUREE - 10) {
     nouveauClient();
     const restant = Math.max(20, DUREE - 15 - V.t);
     let intervalle = restant / Math.max(1, V.aVenir);
     if (estRush()) intervalle *= 0.55;
-    V.prochain = Math.max(1.5, intervalle * (0.7 + Math.random() * 0.6));
+    V.prochain = Math.max(1.2, intervalle * (0.7 + Math.random() * 0.6));
   }
+  // jamais de temps mort : s'il reste moins de 2 clients dans la file, le suivant arrive tout de suite
+  if (!gel && V.file.filter(x => !x.rupture).length < 2 ) V.prochain = Math.min(V.prochain, 0.7);
   if (estRush() && !V.rushAnnonce) { V.rushAnnonce = true; parle("rush", true); }
   for (const c of [...V.file]) {
     if (gel && !c.rupture) continue;
@@ -944,7 +992,10 @@ function nouveauClient() {
   let special = false;
   if (!V.pereNoelFait && V.t > 70 && Math.random() < 0.35) { special = true; V.pereNoelFait = true; }
   const appr = enApprentissage();
-  const plat = appr ? "burger" : choisirPlat();
+  let plat = appr ? "burger" : choisirPlat();
+  // un plat épuisé : la plupart des clients se rabattent sur un autre plat encore en stock
+  const dispos = Object.keys(PLATS).filter(id => V.stock[id] > 0);
+  if (!appr && V.stock[plat] <= 0 && dispos.length && Math.random() < 0.75) plat = hasard(dispos);
   const items = [...PLATS[plat].recette];
   let boisson = null;
   const proba = J.evenement.boisson || 0.4;
@@ -1159,7 +1210,13 @@ function majService() {
   }
   const stress = V.file.some(x => !x.rupture && x.patience / x.max < 0.3) || V.feux.some(p => p && p.etat === "brule");
   const cleMoi = (stress ? "stress" : "content") + S.perso;
-  if ($("moi").dataset.h !== cleMoi) { $("moi").innerHTML = portrait(S.perso, stress ? "stress" : "content"); $("moi").dataset.h = cleMoi; }
+  const gj = document.getElementById("g-joueur"), gc = document.getElementById("g-collegue");
+  if (gj && gj.dataset.h !== cleMoi) {
+    // le joueur à gauche (un peu plus grand), le collègue à droite
+    gj.innerHTML = `<g transform="scale(.6)">${persoScene(S.perso, stress ? "stress" : "content")}</g>`;
+    gc.innerHTML = `<g transform="scale(.54)">${persoScene(collegue(), "content")}</g>`;
+    gj.dataset.h = cleMoi;
+  }
 
   const [txt, style] = consigne(c);
   const cons = $("consigne");
@@ -1214,7 +1271,7 @@ function majService() {
   $("stocks").textContent = "Portions restantes : " + Object.entries(V.stock).map(([id, q]) => `${PLATS[id].icone} ${q}`).join("  ");
 }
 
-$("btn-pause").onclick = () => { if (!V || V.fini) return; V.pause = true; $("pause").style.display = "flex"; };
+$("btn-pause").onclick = () => { if (!V || V.fini) return; V.pause = true; $("pause-stocks").textContent = $("stocks").textContent; $("pause").style.display = "flex"; };
 $("btn-reprendre").onclick = () => { V.pause = false; $("pause").style.display = "none"; };
 $("btn-revoir-tuto").onclick = () => { $("pause").style.display = "none"; $("tuto").style.display = "flex"; };
 $("btn-abandon").onclick = () => { V.pause = false; $("pause").style.display = "none"; V.file = []; finService(); };
