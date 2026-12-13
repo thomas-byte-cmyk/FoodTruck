@@ -1,0 +1,983 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#2B3FA8">
+<title>La Grange qui roule : le jeu (édition Noël)</title>
+<style>
+  :root {
+    --creme: #FBF5E6;
+    --bleu: #2B3FA8;
+    --bleu-clair: #DCE2F7;
+    --orange: #E8833A;
+    --moutarde: #E3B23C;
+    --sauge: #9DB59A;
+    --sauge-fonce: #6E8B6B;
+    --ardoise: #2F3B33;
+    --rouge: #C8423B;
+    --vert: #3E9B57;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; height: 100%; background: var(--bleu); }
+  body {
+    font-family: -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    color: var(--bleu);
+    user-select: none; -webkit-user-select: none;
+    touch-action: manipulation;
+    overflow: hidden;
+  }
+  #app {
+    position: relative;
+    max-width: 480px; height: 100%; margin: 0 auto;
+    background: var(--creme);
+    overflow: hidden;
+    display: flex; flex-direction: column;
+  }
+  .ecran { display: none; flex: 1; flex-direction: column; overflow-y: auto; padding: 14px 14px calc(14px + env(safe-area-inset-bottom)); position: relative; z-index: 1; }
+  .ecran.actif { display: flex; }
+  h1 { font-size: 30px; margin: 6px 0 0; line-height: 1.05; letter-spacing: -0.5px; }
+  h2 { font-size: 22px; margin: 8px 0; }
+  .script { font-family: "Brush Script MT", "Segoe Script", cursive; color: var(--orange); font-size: 26px; }
+  .petit { font-size: 13px; opacity: .8; }
+  .btn {
+    display: block; width: 100%;
+    border: none; border-radius: 14px;
+    background: var(--bleu); color: white;
+    font-size: 18px; font-weight: 700;
+    padding: 14px; margin: 8px 0;
+    cursor: pointer;
+    box-shadow: 0 3px 0 #1B2873;
+  }
+  .btn:active { transform: translateY(2px); box-shadow: 0 1px 0 #1B2873; }
+  .btn.orange { background: var(--orange); box-shadow: 0 3px 0 #B0602A; }
+  .btn.sauge { background: var(--sauge-fonce); box-shadow: 0 3px 0 #4E654C; }
+  .btn.gris { background: #9AA0B5; box-shadow: 0 3px 0 #6C7186; }
+  .btn:disabled { opacity: .45; }
+  .carte {
+    background: white; border: 2px solid var(--bleu); border-radius: 16px;
+    padding: 12px; margin: 8px 0;
+  }
+  .carte.choix { cursor: pointer; }
+  .carte.choix.sel { background: var(--bleu-clair); border-width: 3px; }
+  .carte.bloque { opacity: .45; }
+  .ligne { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+
+  /* Neige */
+  #neige { position: absolute; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
+  .flocon { position: absolute; top: -20px; color: #C9D3F2; animation: tombe linear infinite; font-size: 14px; }
+  @keyframes tombe { to { transform: translateY(110vh) rotate(360deg); } }
+
+  /* Titre */
+  .camion {
+    position: relative; margin: 14px auto 6px; width: 260px; height: 150px;
+  }
+  .remorque {
+    position: absolute; left: 0; right: 0; top: 18px; height: 108px;
+    background: white; border: 3px solid var(--bleu); border-radius: 10px;
+    overflow: hidden;
+  }
+  .remorque .tache1 { position: absolute; left: -18px; top: 52px; width: 60px; height: 50px; border-radius: 50%; background: var(--orange); }
+  .remorque .tache2 { position: absolute; right: -16px; top: 30px; width: 54px; height: 48px; border-radius: 50%; background: var(--moutarde); }
+  .remorque .fenetre { position: absolute; left: 34px; right: 34px; top: 10px; height: 46px; background: #F4E6C8; border: 2px solid var(--sauge-fonce); border-radius: 4px; display:flex; align-items:flex-end; justify-content:center; gap: 20px; font-size: 26px; }
+  .remorque .nom { position: absolute; left: 0; right: 0; bottom: 8px; text-align: center; font-weight: 800; font-size: 14px; letter-spacing: 1px; }
+  .toit-neige { position: absolute; left: -4px; right: -4px; top: 8px; height: 16px; background: white; border-radius: 10px 10px 4px 4px; box-shadow: 0 2px 0 #E4E9F7; z-index: 2; }
+  .guirlande { position: absolute; left: 8px; right: 8px; top: 24px; height: 10px; z-index: 3; display:flex; justify-content: space-between; }
+  .guirlande span { width: 8px; height: 8px; border-radius: 50%; animation: clignote 1s infinite alternate; }
+  @keyframes clignote { from { opacity: .3; } to { opacity: 1; } }
+  .roue { position: absolute; bottom: 4px; width: 34px; height: 34px; border-radius: 50%; background: #333; border: 6px solid #777; }
+
+  /* Choix personnage */
+  .perso { display: flex; gap: 10px; }
+  .perso .carte { flex: 1; text-align: center; }
+  .avatar { font-size: 46px; line-height: 1; }
+
+  /* Service */
+  #ecran-service { padding: 8px 10px calc(8px + env(safe-area-inset-bottom)); overflow: hidden; }
+  .hud { display: flex; justify-content: space-between; align-items: center; font-weight: 700; font-size: 15px; padding: 2px 2px 6px; }
+  .hud .horloge { background: var(--bleu); color: white; padding: 3px 10px; border-radius: 10px; font-variant-numeric: tabular-nums; }
+  .hud .rush { color: var(--rouge); animation: clignote .5s infinite alternate; }
+  .file { display: flex; gap: 6px; min-height: 118px; padding: 4px 0; }
+  .client {
+    flex: 1; max-width: 25%; position: relative;
+    background: white; border: 2px solid var(--sauge-fonce); border-radius: 12px;
+    padding: 4px; text-align: center; cursor: pointer;
+    transition: transform .15s;
+  }
+  .client.sel { border: 3px solid var(--orange); transform: translateY(-3px); box-shadow: 0 4px 10px rgba(232,131,58,.35); }
+  .client .tete { font-size: 28px; line-height: 1.1; }
+  .client .commande { font-size: 11px; font-weight: 700; line-height: 1.15; min-height: 26px; }
+  .client .icones { font-size: 15px; line-height: 1.2; }
+  .client .patience { height: 6px; background: #eee; border-radius: 3px; margin-top: 4px; overflow: hidden; }
+  .client .patience div { height: 100%; background: var(--vert); transition: width .2s linear; }
+  .client.special { border-color: var(--rouge); background: #FFF1F0; }
+  .client.vide { border-style: dashed; opacity: .35; cursor: default; }
+  .comptoir {
+    background: #F4E6C8; border: 2px solid var(--sauge-fonce); border-radius: 12px;
+    padding: 6px; margin-top: 4px; display: flex; gap: 6px; align-items: stretch;
+  }
+  .plaques { display: flex; gap: 6px; }
+  .plaque {
+    width: 62px; height: 62px; border-radius: 10px; background: #4A4A4A; border: 3px solid #2E2E2E;
+    position: relative; display: flex; align-items: center; justify-content: center; font-size: 28px; cursor: pointer;
+  }
+  .plaque .barre { position: absolute; left: 4px; right: 4px; bottom: 4px; height: 6px; background: #222; border-radius: 3px; overflow: hidden; }
+  .plaque .barre div { height: 100%; width: 0; }
+  .plaque.cuit { box-shadow: 0 0 0 3px var(--vert); }
+  .plaque.brule { box-shadow: 0 0 0 3px var(--rouge); filter: grayscale(.6) brightness(.6); }
+  .plaque .label { position: absolute; top: -2px; left: 0; right: 0; font-size: 9px; color: #ddd; text-align: center; }
+  .assiette {
+    flex: 1; background: white; border-radius: 50px; border: 3px solid #ddd;
+    display: flex; flex-wrap: wrap; align-content: center; justify-content: center;
+    font-size: 22px; min-height: 62px; padding: 4px 10px; gap: 1px;
+  }
+  .actions { display: flex; gap: 6px; margin-top: 6px; }
+  .actions .btn { margin: 0; padding: 11px 4px; font-size: 16px; }
+  .ingredients { display: grid; grid-template-columns: repeat(6, 1fr); gap: 5px; margin-top: 6px; }
+  .ing {
+    background: white; border: 2px solid var(--bleu); border-radius: 10px;
+    text-align: center; padding: 4px 0 2px; cursor: pointer; position: relative;
+  }
+  .ing:active { background: var(--bleu-clair); }
+  .ing .e { font-size: 24px; line-height: 1.1; }
+  .ing .n { font-size: 9px; font-weight: 700; line-height: 1.1; height: 20px; display: flex; align-items: center; justify-content: center; padding: 0 1px; }
+  .ing.cuisson { border-color: var(--orange); }
+  .ing.boisson { border-color: var(--sauge-fonce); }
+  .bulle {
+    position: absolute; left: 10px; right: 10px; bottom: calc(14px + env(safe-area-inset-bottom));
+    background: var(--ardoise); color: white; border-radius: 14px; padding: 10px 12px;
+    font-size: 14px; z-index: 20; display: none; box-shadow: 0 4px 14px rgba(0,0,0,.3);
+  }
+  .bulle b { color: var(--moutarde); }
+  .flash {
+    position: absolute; top: 40%; left: 0; right: 0; text-align: center; font-size: 26px; font-weight: 900;
+    pointer-events: none; z-index: 30; animation: monte 1s forwards;
+    text-shadow: 0 2px 0 white, 0 0 8px white;
+  }
+  @keyframes monte { from { opacity: 1; transform: translateY(0); } to { opacity: 0; transform: translateY(-60px); } }
+
+  /* Achats */
+  .achat .ligne { padding: 6px 0; border-bottom: 1px dashed #ccd; }
+  .achat .ligne:last-child { border-bottom: none; }
+  .qte { display: flex; align-items: center; gap: 6px; }
+  .qte button { width: 38px; height: 38px; border-radius: 50%; border: 2px solid var(--bleu); background: white; color: var(--bleu); font-size: 22px; font-weight: 800; }
+  .qte span { min-width: 26px; text-align: center; font-weight: 800; font-size: 18px; }
+  .argent { font-weight: 800; font-variant-numeric: tabular-nums; }
+  .avis { font-style: italic; background: white; border-left: 4px solid var(--moutarde); padding: 8px 10px; margin: 6px 0; border-radius: 6px; }
+  .titre-fin { font-size: 22px; font-weight: 900; color: var(--orange); text-align: center; margin: 10px 0; }
+  .etoiles { color: var(--moutarde); font-size: 18px; letter-spacing: 1px; }
+  .pause-voile { position: absolute; inset: 0; background: rgba(43,63,168,.85); z-index: 40; display: none; flex-direction: column; justify-content: center; padding: 30px; color: white; text-align: center; }
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="neige"></div>
+
+  <!-- ÉCRAN TITRE -->
+  <section class="ecran actif" id="ecran-titre">
+    <div style="text-align:center">
+      <div class="script">Food truck by</div>
+      <h1>LA GRANGE<br>qui roule…</h1>
+      <div class="petit">Édition Noël 🎄</div>
+    </div>
+    <div class="camion">
+      <div class="toit-neige"></div>
+      <div class="guirlande" id="guirlande-titre"></div>
+      <div class="remorque">
+        <div class="tache1"></div><div class="tache2"></div>
+        <div class="fenetre"><span>🧔</span><span>👩</span></div>
+        <div class="nom">LA GRANGE · 🎄</div>
+      </div>
+      <div class="roue" style="left:60px"></div>
+      <div class="roue" style="right:60px"></div>
+    </div>
+    <h2 style="text-align:center">Qui tient le camion ce soir ?</h2>
+    <div class="perso">
+      <div class="carte choix" data-perso="maxime">
+        <div class="avatar">🧔</div>
+        <b>Maxime</b>
+        <div class="petit">Le chef. Cuisson plus rapide.</div>
+      </div>
+      <div class="carte choix" data-perso="gaelle">
+        <div class="avatar">👩</div>
+        <b>Gaëlle</b>
+        <div class="petit">Le sourire. Clients plus patients.</div>
+      </div>
+    </div>
+    <button class="btn orange" id="btn-continuer" style="display:none">Reprendre la saison</button>
+    <button class="btn gris" id="btn-reset" style="display:none">Recommencer à zéro</button>
+    <p class="petit" style="text-align:center;margin-top:auto">Un jeu fait pour Maxime et Gaëlle, avec amour et beaucoup de moqueries.</p>
+  </section>
+
+  <!-- ÉCRAN MATIN -->
+  <section class="ecran" id="ecran-matin">
+    <div class="ligne">
+      <h2 id="matin-titre">Jour 1</h2>
+      <div class="argent" id="matin-argent">0 €</div>
+    </div>
+    <div class="ligne"><span class="etoiles" id="matin-etoiles"></span><span class="petit" id="matin-perso"></span></div>
+    <div class="carte" id="evenement" style="background:#FFF7E0;border-color:var(--moutarde)"></div>
+    <h3 style="margin:10px 0 2px">1. Où on se gare ?</h3>
+    <div id="liste-lieux"></div>
+    <button class="btn" id="btn-vers-achats">Faire les courses</button>
+  </section>
+
+  <!-- ÉCRAN ACHATS -->
+  <section class="ecran" id="ecran-achats">
+    <div class="ligne">
+      <h2>2. Tournée des fournisseurs</h2>
+    </div>
+    <p class="petit" style="margin:0">Tout est frais : ce qui n'est pas vendu ce soir est perdu. Les boissons, elles, sont toujours en stock.</p>
+    <div class="carte achat" id="liste-achats"></div>
+    <div class="carte">
+      <div class="ligne"><span>Place du jour</span><span class="argent" id="achat-place"></span></div>
+      <div class="ligne"><span>Courses</span><span class="argent" id="achat-total"></span></div>
+      <div class="ligne"><b>Il restera</b><b class="argent" id="achat-reste"></b></div>
+    </div>
+    <p class="petit" id="achat-conseil"></p>
+    <button class="btn orange" id="btn-ouvrir">Ouvrir le camion ! 🔥</button>
+    <button class="btn gris" id="btn-retour-matin">Retour</button>
+  </section>
+
+  <!-- ÉCRAN SERVICE -->
+  <section class="ecran" id="ecran-service">
+    <div class="hud">
+      <span class="horloge" id="horloge">18:30</span>
+      <span id="hud-alerte"></span>
+      <span class="argent" id="hud-argent">0 €</span>
+      <span id="btn-pause" style="font-size:22px;cursor:pointer">⏸️</span>
+    </div>
+    <div class="file" id="file"></div>
+    <div class="petit" id="consigne" style="text-align:center;min-height:16px">Touche un client pour prendre sa commande.</div>
+    <div class="comptoir">
+      <div class="plaques" id="plaques"></div>
+      <div class="assiette" id="assiette"></div>
+    </div>
+    <div class="actions">
+      <button class="btn gris" id="btn-poubelle">🗑️ Jeter</button>
+      <button class="btn orange" id="btn-servir">Servir ✅</button>
+    </div>
+    <div class="ingredients" id="ingredients"></div>
+    <div class="petit" id="stocks" style="margin-top:6px;text-align:center"></div>
+    <div class="bulle" id="bulle"></div>
+    <div class="pause-voile" id="pause">
+      <h2>Pause clope… euh, pause café ☕</h2>
+      <button class="btn orange" id="btn-reprendre">Reprendre le service</button>
+      <button class="btn gris" id="btn-abandon">Fermer le camion (fin du service)</button>
+    </div>
+  </section>
+
+  <!-- ÉCRAN BILAN -->
+  <section class="ecran" id="ecran-bilan">
+    <h2 id="bilan-titre">Bilan du soir</h2>
+    <div class="titre-fin" id="bilan-surnom"></div>
+    <div class="carte" id="bilan-chiffres"></div>
+    <h3 style="margin:8px 0 2px">Ce qu'ils en disent sur Internet</h3>
+    <div id="bilan-avis"></div>
+    <div class="avis" id="bilan-collegue" style="border-left-color:var(--orange)"></div>
+    <button class="btn orange" id="btn-atelier">L'atelier : améliorer le camion</button>
+  </section>
+
+  <!-- ÉCRAN ATELIER -->
+  <section class="ecran" id="ecran-atelier">
+    <div class="ligne"><h2>L'atelier</h2><div class="argent" id="atelier-argent"></div></div>
+    <p class="petit" style="margin:0">On réinvestit la recette pour faire grandir la Grange.</p>
+    <div id="liste-ameliorations"></div>
+    <button class="btn" id="btn-lendemain">Au lit ! Jour suivant 🌙</button>
+  </section>
+</div>
+
+<script>
+"use strict";
+// ======================================================================
+//  DONNÉES DU JEU (le vrai menu de La Grange qui roule, version Noël)
+// ======================================================================
+const INGREDIENTS = {
+  brioche:     { e: "🍞", n: "Brioche Vannet" },
+  steak:       { e: "🥩", n: "Steak smashé", cuisson: 3.0, brule: 4.5, plaque: "plaque" },
+  volaille:    { e: "🍗", n: "Volaille Layau", cuisson: 3.5, brule: 4.5, plaque: "friteuse" },
+  tenders:     { e: "🍤", n: "Tenders", cuisson: 2.5, brule: 4.5, plaque: "friteuse" },
+  montdor:     { e: "🧀", n: "Mont d'Or", cuisson: 4.0, brule: 5.0, plaque: "four" },
+  comte:       { e: "🟨", n: "Fromage du Jura" },
+  oignons:     { e: "🧅", n: "Oignons frits" },
+  pickles:     { e: "🥒", n: "Pickles maison" },
+  salade:      { e: "🥬", n: "Iceberg" },
+  sauce:       { e: "🌶️", n: "Sauce miel-piment" },
+  frites:      { e: "🍟", n: "Frites fraîches" },
+  patates:     { e: "🥔", n: "Pommes de terre" },
+  charcut:     { e: "🥓", n: "Charcuterie" },
+  jus:         { e: "🧃", n: "Jus de pomme bio" },
+  buche:       { e: "🍰", n: "Bûche maison" },
+  cola:        { e: "🥤", n: "Jura Cola", boisson: true },
+  biere:       { e: "🍺", n: "La Nocturne", boisson: true },
+  vinchaud:    { e: "🍷", n: "Vin chaud", boisson: true },
+};
+const ORDRE_BOUTONS = ["brioche","steak","volaille","tenders","montdor","frites",
+                       "comte","oignons","pickles","salade","sauce","patates",
+                       "charcut","jus","buche","cola","biere","vinchaud"];
+
+const PLATS = {
+  burger:  { n: "Burger Bœuf",       prix: 13.5, cout: 4.5, recette: ["brioche","steak","comte","oignons","pickles","frites"], poids: 4 },
+  bayou:   { n: "Bayou Bun",         prix: 13.5, cout: 4.5, recette: ["brioche","volaille","salade","sauce","frites"], poids: 3 },
+  montdor: { n: "Mont d'Or du moment", prix: 12.5, cout: 4.5, recette: ["montdor","patates","charcut"], poids: 3 },
+  enfant:  { n: "Menu enfant",       prix: 8.0,  cout: 2.5, recette: ["tenders","frites","jus"], poids: 1.5 },
+  buche:   { n: "Bûche du moment",   prix: 5.0,  cout: 1.5, recette: ["buche"], poids: 1.5 },
+};
+const BOISSONS = { cola: 3.0, biere: 4.5, vinchaud: 4.0 };
+
+const LIEUX = [
+  { id: "lons",  n: "Marché de Noël de Lons-le-Saunier", place: 30, clients: 20, patience: 1.0, desc: "Le classique. Des familles, des bonnets, du monde sans folie.", debloque: () => true, txtBloque: "" },
+  { id: "dole",  n: "Marché de Noël de Dole", place: 55, clients: 28, patience: 0.85, desc: "Beaucoup de monde, mais la place coûte cher et les gens sont pressés.", debloque: s => s.jour >= 3, txtBloque: "Disponible à partir du jour 3" },
+  { id: "boite", n: "Repas de fin d'année d'une entreprise", place: 0, clients: 16, patience: 0.7, pourboire: 1.6, desc: "Pas de place à payer, gros pourboires… mais des cadres affamés très impatients.", debloque: s => s.reputation >= 3.5, txtBloque: "Il faut 3,5 étoiles de réputation" },
+  { id: "village", n: "Réveillon du village", place: 20, clients: 24, patience: 1.3, desc: "Ambiance vin chaud et chorale. Les clients sont patients et adorent la bûche.", debloque: s => s.jour >= 5, txtBloque: "Disponible à partir du jour 5", bonusPlat: "buche" },
+];
+
+const EVENEMENTS = [
+  { id: "rien",   t: "Soirée calme", d: "Rien de spécial annoncé. Méfiance quand même." },
+  { id: "neige",  t: "Il neige !", d: "Les clients ont froid aux pieds : ils sont 20 % moins patients.", patience: 0.8 },
+  { id: "vin",    t: "Fièvre du vin chaud", d: "Tout le monde veut une boisson chaude en plus (4 € le vin chaud).", boisson: 0.85 },
+  { id: "pere",   t: "Le Père Noël est en ville", d: "Un client très spécial passera ce soir. Pourboire énorme s'il est bien servi.", pereNoel: true },
+  { id: "foule",  t: "Article dans Le Progrès", d: "Un journaliste a parlé de vous : 25 % de clients en plus !", foule: 1.25 },
+  { id: "panne",  t: "Le groupe électrogène tousse", d: "Une seule plaque marche ce soir. Courage.", unePlaque: true },
+];
+
+const AMELIORATIONS = [
+  { id: "plaque3",   n: "Troisième plaque de cuisson", prix: 120, d: "Une plaque de plus pour cuire trois choses en même temps." },
+  { id: "terminal",  n: "Terminal sans contact",      prix: 80,  d: "Plus besoin de chercher la monnaie : les clients patientent 15 % plus longtemps." },
+  { id: "guirlande", n: "Guirlande lumineuse",        prix: 60,  d: "Le camion se voit de loin : 15 % de clients en plus." },
+  { id: "sauce",     n: "Recette secrète de la sauce « La Grange »", prix: 100, d: "+1,50 € sur chaque burger. Le secret est bien gardé (enfin, Maxime en parle à tout le monde)." },
+  { id: "pancarte",  n: "Ardoise « Nos 2 burgers » géante", prix: 70,  d: "Les clients commandent plus de burgers, et laissent 10 % de pourboire en plus." },
+];
+
+const TETES = ["🧑","👩","👨","🧓","👵","👴","👧","🧒","👦","🧑‍🦰","👩‍🦱","🧔‍♀️","👱","👨‍🦳","🧑‍🎄","⛄"];
+
+// Répliques chambreuses du collègue (celui qu'on ne joue pas)
+const REPLIQUES = {
+  // ce que Gaëlle dit quand on joue Maxime
+  gaelle: {
+    brule: ["Second de cuisine un jour, second de cuisine toujours…", "On avait dit saisi, pas incinéré.", "Ça sent le Mont d'Or… non, ça sent le pneu.", "Tu veux que je prenne la plaque, chef ?"],
+    erreur: ["C'est pas ce qu'il a commandé. Il a des yeux, lui.", "Tu lis les commandes ou tu les devines ?", "À Dijon aussi tu servais n'importe quoi ?"],
+    parti: ["Encore un qui part chez le kebab d'en face.", "Il a attendu tellement longtemps qu'il a pris sa retraite.", "Bravo, on vient de perdre un client et un ami."],
+    bravo: ["Pas mal… pour un garçon.", "Ok, t'as le droit à une bière après le service.", "Le chef Mortet serait presque fier."],
+    rush: ["19h30, le rush ! Ne panique pas. Enfin… panique un peu.", "Regarde cette file. Respire. Smashe."],
+  },
+  // ce que Maxime dit quand on joue Gaëlle
+  maxime: {
+    brule: ["Ah ben bravo, c'est du charbon de bois maintenant.", "Tu sais qu'on vend des burgers, pas des briquettes ?", "C'est MA plaque, fais-y attention !"],
+    erreur: ["C'est un burger, pas une sculpture moderne.", "Il voulait un Bayou, pas une devinette.", "Tranquille, c'est pas comme si j'avais fait l'école hôtelière…"],
+    parti: ["Il est parti ? C'était mon meilleur client, en plus.", "Tu lui as fait peur avec ton sourire commercial.", "Encore un qui va mettre une étoile sur Google."],
+    bravo: ["Ok, tu peux rester dans le camion.", "Ça, c'est du service de pro. J'ai bien formé.", "Je retire ce que j'ai dit hier."],
+    rush: ["19h30, rush ! On sourit et on envoie !", "Tout le camping a faim en même temps, c'est une conspiration."],
+  },
+};
+
+const AVIS = {
+  top: [
+    "« Le Burger Bœuf m'a fait pleurer. De joie. Puis de froid, il neigeait. » ★★★★★",
+    "« Service rapide, sourire, sauce secrète. Je reviens demain avec ma belle-mère (désolé). » ★★★★★",
+    "« Meilleur que le restaurant étoilé où j'ai fêté mes 40 ans. Et moins cher. » ★★★★★",
+  ],
+  moyen: [
+    "« Bon, mais j'ai eu le temps de lire tout le menu trois fois. » ★★★☆☆",
+    "« Délicieux. Le cuisinier a une belle moustache, ça compense l'attente. » ★★★★☆",
+    "« Mon burger était parfait. Celui de mon voisin ressemblait à une météorite. » ★★★☆☆",
+  ],
+  nul: [
+    "« J'ai commandé un Bayou Bun, on m'a tendu une énigme. » ★☆☆☆☆",
+    "« J'ai attendu si longtemps que mon fils a grandi. » ★☆☆☆☆",
+    "« Il y avait plus de fumée que dans un concert de Johnny. » ★★☆☆☆",
+  ],
+};
+
+const SURNOMS = [
+  { min: 0.95, t: "⭐ Chef étoilé du marché de Noël ⭐" },
+  { min: 0.8,  t: "Roi / reine de la plancha" },
+  { min: 0.6,  t: "Honnête cuistot de fête foraine" },
+  { min: 0.4,  t: "Second de cuisine à vie" },
+  { min: 0,    t: "Spécialiste du burger carbonisé" },
+];
+
+// ======================================================================
+//  SAUVEGARDE
+// ======================================================================
+const CLE = "lagrange-noel-v1";
+function nouvelleSauvegarde(perso) {
+  return { perso, jour: 1, argent: 150, reputation: 3, ameliorations: {}, meilleurJour: 0 };
+}
+let S = null;
+function sauver() { try { localStorage.setItem(CLE, JSON.stringify(S)); } catch (e) {} }
+function charger() { try { return JSON.parse(localStorage.getItem(CLE)); } catch (e) { return null; } }
+
+// ======================================================================
+//  OUTILS
+// ======================================================================
+const $ = id => document.getElementById(id);
+const euros = x => (Math.round(x * 100) / 100).toLocaleString("fr-FR", { minimumFractionDigits: x % 1 ? 2 : 0, maximumFractionDigits: 2 }) + " €";
+const hasard = arr => arr[Math.floor(Math.random() * arr.length)];
+const etoiles = r => "★".repeat(Math.round(r)) + "☆".repeat(5 - Math.round(r));
+const collegue = () => S.perso === "maxime" ? "gaelle" : "maxime";
+const nomCollegue = () => S.perso === "maxime" ? "Gaëlle" : "Maxime";
+const nomPerso = () => S.perso === "maxime" ? "Maxime" : "Gaëlle";
+const a = id => !!S.ameliorations[id];
+
+function montrer(id) {
+  document.querySelectorAll(".ecran").forEach(e => e.classList.remove("actif"));
+  $(id).classList.add("actif");
+  $(id).scrollTop = 0;
+}
+
+// Petits sons (générés, pas de fichier)
+let audio = null;
+function son(type) {
+  try {
+    if (!audio) audio = new (window.AudioContext || window.webkitAudioContext)();
+    const t = audio.currentTime;
+    const o = audio.createOscillator(), g = audio.createGain();
+    o.connect(g); g.connect(audio.destination);
+    const cfg = {
+      tap:    [520, 0.05, 0.05, "triangle"],
+      caisse: [880, 0.25, 0.12, "square"],
+      erreur: [160, 0.3, 0.12, "sawtooth"],
+      cuit:   [660, 0.12, 0.08, "sine"],
+      brule:  [110, 0.4, 0.1, "sawtooth"],
+    }[type] || [440, .1, .05, "sine"];
+    o.type = cfg[3]; o.frequency.setValueAtTime(cfg[0], t);
+    if (type === "caisse") o.frequency.setValueAtTime(cfg[0] * 1.5, t + 0.08);
+    g.gain.setValueAtTime(cfg[2], t); g.gain.exponentialRampToValueAtTime(0.001, t + cfg[1]);
+    o.start(t); o.stop(t + cfg[1]);
+  } catch (e) {}
+  if (navigator.vibrate && (type === "erreur" || type === "brule")) navigator.vibrate(80);
+}
+
+function flash(txt, couleur) {
+  const d = document.createElement("div");
+  d.className = "flash"; d.textContent = txt; d.style.color = couleur || "var(--vert)";
+  $("ecran-service").appendChild(d);
+  setTimeout(() => d.remove(), 1000);
+}
+
+let bulleTimer = null;
+function parle(cat, force) {
+  if (!force && Math.random() > 0.55) return;
+  const txt = hasard(REPLIQUES[collegue()][cat]);
+  const b = $("bulle");
+  b.innerHTML = `<b>${nomCollegue()} :</b> ${txt}`;
+  b.style.display = "block";
+  clearTimeout(bulleTimer);
+  bulleTimer = setTimeout(() => b.style.display = "none", 2800);
+}
+
+// Neige et guirlande
+(function decor() {
+  const n = $("neige");
+  for (let i = 0; i < 22; i++) {
+    const f = document.createElement("div");
+    f.className = "flocon"; f.textContent = "❄";
+    f.style.left = Math.random() * 100 + "%";
+    f.style.fontSize = (8 + Math.random() * 12) + "px";
+    f.style.animationDuration = (6 + Math.random() * 8) + "s";
+    f.style.animationDelay = (-Math.random() * 12) + "s";
+    n.appendChild(f);
+  }
+  const g = $("guirlande-titre");
+  const couleurs = ["#E8833A", "#E3B23C", "#C8423B", "#3E9B57", "#2B3FA8"];
+  for (let i = 0; i < 14; i++) {
+    const s = document.createElement("span");
+    s.style.background = couleurs[i % 5];
+    s.style.animationDelay = (i % 3) * 0.3 + "s";
+    g.appendChild(s);
+  }
+})();
+
+// ======================================================================
+//  ÉCRAN TITRE
+// ======================================================================
+function initTitre() {
+  const sauvegarde = charger();
+  if (sauvegarde && sauvegarde.perso) {
+    $("btn-continuer").style.display = "block";
+    $("btn-continuer").textContent = `Reprendre la saison (jour ${sauvegarde.jour}, ${sauvegarde.perso === "maxime" ? "Maxime" : "Gaëlle"})`;
+    $("btn-reset").style.display = "block";
+  }
+  document.querySelectorAll("[data-perso]").forEach(c => c.onclick = () => {
+    const old = charger();
+    if (old && old.perso && !confirmerNouveau()) return;
+    S = nouvelleSauvegarde(c.dataset.perso);
+    sauver(); son("tap");
+    allerMatin();
+  });
+  $("btn-continuer").onclick = () => { S = charger(); son("tap"); allerMatin(); };
+  $("btn-reset").onclick = () => { localStorage.removeItem(CLE); location.reload(); };
+}
+let confirmEnAttente = false;
+function confirmerNouveau() {
+  // Pas de fenêtre "confirm" du navigateur : on demande un deuxième appui.
+  if (confirmEnAttente) return true;
+  confirmEnAttente = true;
+  $("btn-reset").textContent = "Une partie existe : touche encore le perso pour l'écraser";
+  setTimeout(() => { confirmEnAttente = false; $("btn-reset").textContent = "Recommencer à zéro"; }, 3000);
+  return false;
+}
+
+// ======================================================================
+//  MATIN : lieu + événement
+// ======================================================================
+let J = null; // la journée en cours
+function allerMatin() {
+  const ev = S.jour === 1 ? EVENEMENTS[0] : hasard(EVENEMENTS);
+  J = { lieu: null, evenement: ev, achats: {} };
+  $("matin-titre").textContent = `Jour ${S.jour}` + (S.jour <= 10 ? ` / 10` : "");
+  $("matin-argent").textContent = euros(S.argent);
+  $("matin-etoiles").textContent = etoiles(S.reputation);
+  $("matin-perso").textContent = `Aux commandes : ${nomPerso()}`;
+  $("evenement").innerHTML = `<b>📰 ${ev.t}</b><br><span class="petit">${ev.d}</span>`;
+  const liste = $("liste-lieux");
+  liste.innerHTML = "";
+  LIEUX.forEach(l => {
+    const ok = l.debloque(S);
+    const d = document.createElement("div");
+    d.className = "carte choix" + (ok ? "" : " bloque");
+    d.innerHTML = `<div class="ligne"><b>${l.n}</b><span class="argent">${l.place ? euros(l.place) : "gratuit"}</span></div>
+      <div class="petit">${ok ? l.desc : "🔒 " + l.txtBloque}</div>`;
+    if (ok) d.onclick = () => {
+      J.lieu = l; son("tap");
+      liste.querySelectorAll(".carte").forEach(x => x.classList.remove("sel"));
+      d.classList.add("sel");
+    };
+    liste.appendChild(d);
+    if (!J.lieu && ok) { J.lieu = l; d.classList.add("sel"); }
+  });
+  montrer("ecran-matin");
+}
+$("btn-vers-achats").onclick = () => { son("tap"); allerAchats(); };
+
+// ======================================================================
+//  ACHATS
+// ======================================================================
+function nbClientsPrevu() {
+  let n = J.lieu.clients * (0.7 + S.reputation * 0.1);
+  if (J.evenement.foule) n *= J.evenement.foule;
+  if (a("guirlande")) n *= 1.15;
+  return Math.round(n);
+}
+function allerAchats() {
+  const prevu = nbClientsPrevu();
+  const totalPoids = Object.values(PLATS).reduce((s, p) => s + p.poids, 0);
+  Object.entries(PLATS).forEach(([id, p]) => {
+    if (J.achats[id] == null) J.achats[id] = Math.round(prevu * p.poids / totalPoids);
+  });
+  majAchats();
+  $("achat-conseil").textContent = `${nomCollegue()} pense qu'il viendra environ ${prevu} clients ce soir. Mais ${nomCollegue()} se trompe souvent.`;
+  montrer("ecran-achats");
+}
+function coutAchats() {
+  return Object.entries(J.achats).reduce((s, [id, q]) => s + q * PLATS[id].cout, 0);
+}
+function majAchats() {
+  const liste = $("liste-achats");
+  liste.innerHTML = "";
+  Object.entries(PLATS).forEach(([id, p]) => {
+    const l = document.createElement("div");
+    l.className = "ligne";
+    const icones = p.recette.map(i => INGREDIENTS[i].e).join("");
+    l.innerHTML = `<div><b>${p.n}</b><div class="petit">${icones} · vendu ${euros(p.prix)} · coût ${euros(p.cout)}</div></div>
+      <div class="qte"><button data-m="${id}">−</button><span>${J.achats[id]}</span><button data-p="${id}">+</button></div>`;
+    liste.appendChild(l);
+  });
+  liste.querySelectorAll("[data-m]").forEach(b => b.onclick = () => { J.achats[b.dataset.m] = Math.max(0, J.achats[b.dataset.m] - 1); son("tap"); majAchats(); });
+  liste.querySelectorAll("[data-p]").forEach(b => b.onclick = () => { J.achats[b.dataset.p]++; son("tap"); majAchats(); });
+  const total = coutAchats();
+  const reste = S.argent - J.lieu.place - total;
+  $("achat-place").textContent = euros(J.lieu.place);
+  $("achat-total").textContent = euros(total);
+  $("achat-reste").textContent = euros(reste);
+  $("achat-reste").style.color = reste < 0 ? "var(--rouge)" : "";
+  $("btn-ouvrir").disabled = reste < 0;
+  $("btn-ouvrir").textContent = reste < 0 ? "Pas assez d'argent !" : "Ouvrir le camion ! 🔥";
+}
+$("btn-retour-matin").onclick = () => montrer("ecran-matin");
+$("btn-ouvrir").onclick = () => {
+  S.argent -= J.lieu.place + coutAchats();
+  sauver(); son("caisse");
+  demarrerService();
+};
+
+// ======================================================================
+//  SERVICE (le cœur du jeu)
+// ======================================================================
+const DUREE = 180;           // secondes réelles pour 18h30 → 21h30
+const MAX_FILE = 4;
+let V = null;                // état du service
+let boucle = null;
+
+function demarrerService() {
+  const ev = J.evenement;
+  const nbPlaques = ev.unePlaque ? 1 : (a("plaque3") ? 3 : 2);
+  V = {
+    t: 0, pause: false, fini: false,
+    stock: { ...J.achats },
+    file: [], selection: null, assiette: [],
+    plaques: Array.from({ length: nbPlaques }, () => null),
+    aVenir: nbClientsPrevu(), prochain: 1.5,
+    recette: 0, pourboires: 0, boissons: 0, servis: 0, ratés: 0, partis: 0, brules: 0, ruptures: 0,
+    pereNoelFait: !ev.pereNoel, rushAnnonce: false,
+  };
+  V.total = V.aVenir;
+  construireBoutons();
+  majService();
+  montrer("ecran-service");
+  $("bulle").style.display = "none";
+  parle("rush", true);
+  $("bulle").innerHTML = `<b>${nomCollegue()} :</b> ${S.perso === "maxime" ? "Allez chef, on ouvre ! Je m'occupe de rien, comme d'habitude." : "Allez, on ouvre ! Toi tu souris, moi je cuisine… ah non, c'est toi ce soir."}`;
+  let dernier = performance.now();
+  clearInterval(boucle);
+  boucle = setInterval(() => {
+    const now = performance.now();
+    const dt = Math.min(0.25, (now - dernier) / 1000);
+    dernier = now;
+    if (!V.pause && !V.fini) tick(dt);
+  }, 100);
+}
+
+function patienceBase() {
+  let p = 30 * J.lieu.patience;
+  if (J.evenement.patience) p *= J.evenement.patience;
+  if (S.perso === "gaelle") p *= 1.25;
+  if (a("terminal")) p *= 1.15;
+  // ça se corse au fil de la saison
+  p *= Math.max(0.65, 1 - (S.jour - 1) * 0.035);
+  return p;
+}
+
+function estRush() { return V.t > 50 && V.t < 120; }
+
+function tick(dt) {
+  V.t += dt;
+  // Arrivée des clients : plus dense pendant le rush (19h30–20h30)
+  V.prochain -= dt;
+  const placeLibre = V.file.length < MAX_FILE;
+  if (V.prochain <= 0 && V.aVenir > 0 && placeLibre && V.t < DUREE - 10) {
+    nouveauClient();
+    const restant = Math.max(20, DUREE - 15 - V.t);
+    let intervalle = restant / Math.max(1, V.aVenir);
+    if (estRush()) intervalle *= 0.55;
+    V.prochain = Math.max(1.2, intervalle * (0.7 + Math.random() * 0.6));
+  }
+  if (estRush() && !V.rushAnnonce) { V.rushAnnonce = true; parle("rush", true); }
+  // Patience
+  for (const c of [...V.file]) {
+    c.patience -= dt;
+    if (c.patience <= 0) clientPart(c, c.rupture ? "rupture" : "parti");
+  }
+  // Cuisson
+  V.plaques.forEach((p, i) => {
+    if (!p) return;
+    const ing = INGREDIENTS[p.ing];
+    const vitesse = S.perso === "maxime" ? 1.35 : 1;
+    p.t += dt * vitesse;
+    const etatAvant = p.etat;
+    if (p.t >= ing.cuisson + ing.brule) p.etat = "brule";
+    else if (p.t >= ing.cuisson) p.etat = "cuit";
+    if (etatAvant !== p.etat) {
+      if (p.etat === "cuit") son("cuit");
+      if (p.etat === "brule") { son("brule"); V.brules++; parle("brule"); }
+    }
+  });
+  // Fin du service : 21h30 et plus personne dans la file
+  if (V.t >= DUREE && V.file.length === 0) return finService();
+  if (V.t >= DUREE + 25) return finService(); // on ferme le rideau quoi qu'il arrive
+  majService();
+}
+
+function choisirPlat() {
+  const poids = Object.entries(PLATS).map(([id, p]) => {
+    let w = p.poids;
+    if (a("pancarte") && (id === "burger" || id === "bayou")) w *= 1.4;
+    if (J.lieu.bonusPlat === id) w *= 2.5;
+    return [id, w];
+  });
+  let r = Math.random() * poids.reduce((s, x) => s + x[1], 0);
+  for (const [id, w] of poids) { r -= w; if (r <= 0) return id; }
+  return "burger";
+}
+
+function nouveauClient() {
+  V.aVenir--;
+  let special = false;
+  if (!V.pereNoelFait && V.t > 70 && Math.random() < 0.35) { special = true; V.pereNoelFait = true; }
+  const plat = choisirPlat();
+  const items = [...PLATS[plat].recette];
+  let boisson = null;
+  const probaBoisson = J.evenement.boisson || 0.4;
+  if (Math.random() < probaBoisson) {
+    boisson = J.evenement.boisson ? (Math.random() < 0.7 ? "vinchaud" : hasard(["cola","biere"])) : hasard(["cola","biere","vinchaud"]);
+    items.push(boisson);
+  }
+  const rupture = V.stock[plat] <= 0;
+  if (!rupture) V.stock[plat]--; // on réserve la portion
+  const max = patienceBase() * (special ? 0.8 : 1) * (0.85 + Math.random() * 0.3) + items.length * 2;
+  const c = {
+    id: Math.random(), tete: special ? "🎅" : hasard(TETES), plat, boisson, items,
+    patience: rupture ? 2.5 : max, max: rupture ? 2.5 : max, special, rupture,
+  };
+  V.file.push(c);
+  if (!V.selection && !rupture) V.selection = c.id;
+  son("tap");
+}
+
+function clientPart(c, raison) {
+  V.file = V.file.filter(x => x !== c);
+  if (V.selection === c.id) V.selection = V.file.find(x => !x.rupture)?.id ?? null;
+  if (raison === "rupture") {
+    V.ruptures++;
+    S.reputation = Math.max(0.5, S.reputation - 0.05);
+    flash(`Rupture de ${PLATS[c.plat].n} !`, "var(--rouge)");
+  } else if (raison === "parti") {
+    V.stock[c.plat]++; // portion pas utilisée
+    V.partis++;
+    S.reputation = Math.max(0.5, S.reputation - 0.12);
+    flash("Client parti 😤", "var(--rouge)");
+    son("erreur");
+    parle("parti");
+  }
+}
+
+function construireBoutons() {
+  const g = $("ingredients");
+  g.innerHTML = "";
+  ORDRE_BOUTONS.forEach(id => {
+    const ing = INGREDIENTS[id];
+    const b = document.createElement("div");
+    b.className = "ing" + (ing.cuisson ? " cuisson" : "") + (ing.boisson ? " boisson" : "");
+    b.innerHTML = `<div class="e">${ing.e}</div><div class="n">${ing.n}</div>`;
+    b.onclick = () => toucheIngredient(id);
+    g.appendChild(b);
+  });
+}
+
+function toucheIngredient(id) {
+  if (!V || V.pause || V.fini) return;
+  const ing = INGREDIENTS[id];
+  if (ing.cuisson) {
+    const libre = V.plaques.findIndex(p => p === null);
+    if (libre === -1) { flash("Plus de place sur le feu !", "var(--rouge)"); son("erreur"); return; }
+    V.plaques[libre] = { ing: id, t: 0, etat: "cru" };
+    son("tap");
+  } else {
+    if (V.assiette.length >= 8) { flash("L'assiette déborde !", "var(--rouge)"); return; }
+    V.assiette.push(id);
+    son("tap");
+  }
+  majService();
+}
+
+function touchePlaque(i) {
+  const p = V.plaques[i];
+  if (!p) return;
+  if (p.etat === "cru") { flash("Pas encore cuit !", "var(--orange)"); son("erreur"); return; }
+  if (p.etat === "brule") {
+    V.plaques[i] = null;
+    flash("À la poubelle 🔥", "var(--rouge)");
+    S.argent -= 1.5;
+  } else {
+    if (V.assiette.length >= 8) { flash("L'assiette déborde !", "var(--rouge)"); return; }
+    V.assiette.push(p.ing);
+    V.plaques[i] = null;
+    son("tap");
+  }
+  majService();
+}
+
+function compare(a, b) {
+  if (a.length !== b.length) return false;
+  const x = [...a].sort().join(","), y = [...b].sort().join(",");
+  return x === y;
+}
+
+$("btn-poubelle").onclick = () => {
+  if (!V.assiette.length) return;
+  V.assiette = []; son("erreur"); majService();
+};
+
+$("btn-servir").onclick = () => {
+  const c = V.file.find(x => x.id === V.selection);
+  if (!c) { flash("Choisis d'abord un client", "var(--orange)"); return; }
+  if (!V.assiette.length) { flash("L'assiette est vide !", "var(--orange)"); return; }
+  if (compare(V.assiette, c.items)) {
+    let prix = PLATS[c.plat].prix;
+    if (a("sauce") && (c.plat === "burger")) prix += 1.5;
+    const boisson = c.boisson ? BOISSONS[c.boisson] : 0;
+    const vitesse = c.patience / c.max; // 1 = servi tout de suite
+    let tip = vitesse > 0.6 ? 2 : vitesse > 0.3 ? 1 : 0;
+    if (J.lieu.pourboire) tip *= J.lieu.pourboire;
+    if (a("pancarte")) tip *= 1.1;
+    if (c.special) tip += 15;
+    tip = Math.round(tip * 2) / 2;
+    V.recette += prix + boisson;
+    V.boissons += boisson;
+    V.pourboires += tip;
+    S.argent += prix + boisson * 0.7 + tip; // 30 % de la boisson = coût d'achat
+    V.servis++;
+    S.reputation = Math.min(5, S.reputation + (vitesse > 0.5 ? 0.06 : 0.02));
+    V.file = V.file.filter(x => x !== c);
+    V.selection = V.file.find(x => !x.rupture)?.id ?? null;
+    V.assiette = [];
+    son("caisse");
+    flash(c.special ? `Ho ho ho ! +${euros(tip)} 🎁` : `+${euros(prix + boisson + tip)}`, "var(--vert)");
+    if (vitesse > 0.6) parle("bravo");
+  } else {
+    V.ratés++;
+    V.assiette = [];
+    S.argent -= 2;
+    c.patience = Math.max(1, c.patience - 5);
+    S.reputation = Math.max(0.5, S.reputation - 0.05);
+    son("erreur");
+    flash("Mauvaise commande ! −2 €", "var(--rouge)");
+    parle("erreur", true);
+  }
+  majService();
+};
+
+function majService() {
+  // horloge 18:30 → 21:30
+  const minutes = Math.min(180, Math.floor(V.t / DUREE * 180));
+  const h = 18 + Math.floor((30 + minutes) / 60), m = (30 + minutes) % 60;
+  $("horloge").textContent = `${h}:${String(m).padStart(2, "0")}`;
+  $("hud-alerte").innerHTML = estRush() ? '<span class="rush">🔥 RUSH</span>' : (V.t >= DUREE ? "Dernières commandes" : "");
+  $("hud-argent").textContent = euros(S.argent);
+
+  // file
+  const f = $("file");
+  f.innerHTML = "";
+  for (let i = 0; i < MAX_FILE; i++) {
+    const c = V.file[i];
+    const d = document.createElement("div");
+    if (!c) { d.className = "client vide"; d.innerHTML = '<div class="tete">·</div>'; f.appendChild(d); continue; }
+    d.className = "client" + (c.id === V.selection ? " sel" : "") + (c.special ? " special" : "");
+    const ratio = Math.max(0, c.patience / c.max);
+    const couleur = ratio > 0.5 ? "var(--vert)" : ratio > 0.25 ? "var(--moutarde)" : "var(--rouge)";
+    const humeur = c.rupture ? "😢" : ratio > 0.5 ? "" : ratio > 0.25 ? "😐" : "😡";
+    d.innerHTML = `<div class="tete">${c.tete}${humeur ? `<span style="font-size:14px">${humeur}</span>` : ""}</div>
+      <div class="commande">${c.rupture ? "Plus de " + PLATS[c.plat].n + " ?!" : PLATS[c.plat].n}${c.boisson ? " + " + INGREDIENTS[c.boisson].n : ""}</div>
+      <div class="icones">${c.rupture ? "❌" : c.items.map(x => INGREDIENTS[x].e).join("")}</div>
+      <div class="patience"><div style="width:${ratio * 100}%;background:${couleur}"></div></div>`;
+    if (!c.rupture) d.onclick = () => { V.selection = c.id; son("tap"); majService(); };
+    f.appendChild(d);
+  }
+  const sel = V.file.find(x => x.id === V.selection);
+  $("consigne").textContent = sel
+    ? `${sel.special ? "Le Père Noël" : "Commande"} : ${sel.items.map(x => INGREDIENTS[x].n).join(", ")}`
+    : (V.file.length ? "Touche un client pour prendre sa commande." : (V.aVenir > 0 && V.t < DUREE ? "En attente de clients…" : "La soirée se termine…"));
+
+  // plaques
+  const pl = $("plaques");
+  pl.innerHTML = "";
+  V.plaques.forEach((p, i) => {
+    const d = document.createElement("div");
+    d.className = "plaque" + (p ? " " + p.etat : "");
+    if (p) {
+      const ing = INGREDIENTS[p.ing];
+      let pct, coul;
+      if (p.etat === "cru") { pct = p.t / ing.cuisson * 100; coul = "var(--moutarde)"; }
+      else if (p.etat === "cuit") { pct = 100 - (p.t - ing.cuisson) / ing.brule * 100; coul = "var(--vert)"; }
+      else { pct = 100; coul = "var(--rouge)"; }
+      d.innerHTML = `<span class="label">${p.etat === "cru" ? "cuisson…" : p.etat === "cuit" ? "PRÊT !" : "brûlé"}</span>${p.etat === "brule" ? "💨" : ing.e}<div class="barre"><div style="width:${pct}%;background:${coul}"></div></div>`;
+    } else {
+      d.innerHTML = `<span class="label">feu ${i + 1}</span>`;
+    }
+    d.onclick = () => touchePlaque(i);
+    pl.appendChild(d);
+  });
+
+  // assiette
+  $("assiette").innerHTML = V.assiette.length ? V.assiette.map(x => INGREDIENTS[x].e).join("") : '<span class="petit">assiette vide</span>';
+
+  // stocks
+  $("stocks").textContent = "Stock : " + Object.entries(V.stock).map(([id, q]) => `${PLATS[id].recette.map(i => INGREDIENTS[i].e)[0]}${PLATS[id].n.split(" ")[0]} ${q}`).join(" · ");
+}
+
+$("btn-pause").onclick = () => { V.pause = true; $("pause").style.display = "flex"; };
+$("btn-reprendre").onclick = () => { V.pause = false; $("pause").style.display = "none"; };
+$("btn-abandon").onclick = () => { V.pause = false; $("pause").style.display = "none"; V.file = []; finService(); };
+
+// ======================================================================
+//  BILAN
+// ======================================================================
+function finService() {
+  if (V.fini) return;
+  V.fini = true;
+  clearInterval(boucle);
+  $("bulle").style.display = "none";
+  const invendus = Object.entries(V.stock).reduce((s, [id, q]) => s + q * PLATS[id].cout, 0);
+  const coutCourses = coutAchats();
+  const benefice = V.recette - V.boissons * 0.3 + V.pourboires - J.lieu.place - coutCourses - V.ratés * 2 - V.brules * 1.5;
+  const clients = V.servis + V.partis + V.ratés * 0 + V.ruptures;
+  const reussite = clients ? V.servis / clients : 0;
+  const surnom = SURNOMS.find(s => reussite >= s.min).t;
+
+  $("bilan-titre").textContent = `Bilan du jour ${S.jour} · ${J.lieu.n}`;
+  $("bilan-surnom").textContent = surnom;
+  $("bilan-chiffres").innerHTML = `
+    <div class="ligne"><span>Clients servis</span><b>${V.servis} / ${clients}</b></div>
+    <div class="ligne"><span>Partis sans manger</span><b>${V.partis}</b></div>
+    <div class="ligne"><span>Ruptures de stock</span><b>${V.ruptures}</b></div>
+    <div class="ligne"><span>Commandes ratées</span><b>${V.ratés}</b></div>
+    <div class="ligne"><span>Trucs brûlés</span><b>${V.brules}</b></div>
+    <hr>
+    <div class="ligne"><span>Ventes</span><b>${euros(V.recette)}</b></div>
+    <div class="ligne"><span>Pourboires</span><b>${euros(V.pourboires)}</b></div>
+    <div class="ligne"><span>Place + courses</span><b>−${euros(J.lieu.place + coutCourses)}</b></div>
+    <div class="ligne"><span>Invendus jetés</span><b>${euros(invendus)}</b></div>
+    <div class="ligne"><b>Bénéfice du soir</b><b style="color:${benefice >= 0 ? "var(--vert)" : "var(--rouge)"}">${euros(benefice)}</b></div>
+    <div class="ligne"><span>Caisse</span><b>${euros(S.argent)}</b></div>
+    <div class="ligne"><span>Réputation</span><span class="etoiles">${etoiles(S.reputation)}</span></div>`;
+  const cat = reussite >= 0.85 ? "top" : reussite >= 0.55 ? "moyen" : "nul";
+  const avis = [...AVIS[cat]].sort(() => Math.random() - 0.5).slice(0, 2);
+  $("bilan-avis").innerHTML = avis.map(x => `<div class="avis">${x}</div>`).join("");
+  const mot = cat === "top" ? hasard(REPLIQUES[collegue()].bravo) : cat === "moyen" ? "On a connu pire. On a connu mieux aussi." : hasard(REPLIQUES[collegue()].erreur);
+  $("bilan-collegue").innerHTML = `<b>${nomCollegue()} :</b> ${mot}`;
+  S.meilleurJour = Math.max(S.meilleurJour || 0, benefice);
+  if (S.argent < 20) {
+    S.argent += 100;
+    $("bilan-collegue").innerHTML += `<br><span class="petit">(La caisse était presque vide : ${nomCollegue()} a ressorti 100 € de la tirelire. Ça sera rappelé à chaque repas de famille.)</span>`;
+  }
+  if (S.jour === 10) {
+    $("bilan-collegue").innerHTML += `<br><br><b>🎄 Fin de la saison de Noël !</b> Caisse finale : ${euros(S.argent)}. Meilleur soir : ${euros(S.meilleurJour)}. Vous pouvez continuer à jouer pour battre ce record.`;
+  }
+  sauver();
+  montrer("ecran-bilan");
+}
+
+$("btn-atelier").onclick = () => { son("tap"); allerAtelier(); };
+
+// ======================================================================
+//  ATELIER
+// ======================================================================
+function allerAtelier() {
+  $("atelier-argent").textContent = euros(S.argent);
+  const l = $("liste-ameliorations");
+  l.innerHTML = "";
+  AMELIORATIONS.forEach(am => {
+    const deja = a(am.id);
+    const d = document.createElement("div");
+    d.className = "carte";
+    d.innerHTML = `<div class="ligne"><b>${am.n}</b><span class="argent">${deja ? "✅" : euros(am.prix)}</span></div>
+      <div class="petit">${am.d}</div>`;
+    if (!deja) {
+      const b = document.createElement("button");
+      b.className = "btn sauge"; b.style.padding = "8px"; b.style.fontSize = "15px";
+      b.textContent = S.argent >= am.prix ? "Acheter" : "Pas assez d'argent";
+      b.disabled = S.argent < am.prix;
+      b.onclick = () => { S.argent -= am.prix; S.ameliorations[am.id] = true; sauver(); son("caisse"); allerAtelier(); };
+      d.appendChild(b);
+    }
+    l.appendChild(d);
+  });
+  montrer("ecran-atelier");
+}
+$("btn-lendemain").onclick = () => { S.jour++; sauver(); son("tap"); allerMatin(); };
+
+initTitre();
+</script>
+</body>
+</html>
