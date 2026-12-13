@@ -4,25 +4,32 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#2B3FA8">
-<title>La Grange qui roule : le jeu (édition Noël)</title>
-<meta name="claude:search" content="Petit jeu de gestion de food truck sur téléphone, édition Noël. On choisit son emplacement, on achète les portions du soir, puis on assemble burgers et plats en touchant les ingrédients pendant que les clients s'impatientent. Style couleurs crème, bleu et orange, avec de la neige. Jeu de cuisine en temps réel façon gestion de restaurant.">
+<title>La Grange qui roule : le jeu</title>
+<meta name="claude:search" content="Petit jeu de gestion de food truck sur téléphone, édition Noël. On choisit son emplacement, on achète les portions du soir, puis on cuit et assemble burgers et plats pendant que des clients en bonnet s'impatientent. Illustrations dessinées, couleurs crème, bleu, orange et vert sauge, avec de la neige. Jeu de cuisine en temps réel façon gestion de restaurant.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=DM+Serif+Display&family=Kaushan+Script&family=Nunito:wght@600;800;900&display=swap" rel="stylesheet">
 <style>
   :root {
     --creme: #FBF5E6;
+    --creme2: #F3E9D2;
     --bleu: #2B3FA8;
-    --bleu-clair: #DCE2F7;
+    --bleu-nuit: #1C2A6B;
     --orange: #E8833A;
     --moutarde: #E3B23C;
     --sauge: #9DB59A;
     --sauge-fonce: #6E8B6B;
     --ardoise: #2F3B33;
+    --bois: #C99A62;
+    --bois-fonce: #9C7243;
     --rouge: #C8423B;
     --vert: #3E9B57;
+    color-scheme: light;
   }
-  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-  html, body { margin: 0; height: 100%; background: var(--bleu); }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; min-width: 0; }
+  html, body { margin: 0; height: 100%; background: var(--bleu-nuit); }
   body {
-    font-family: -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    font-family: "Nunito", -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
     color: var(--bleu);
     user-select: none; -webkit-user-select: none;
     touch-action: manipulation;
@@ -35,340 +42,579 @@
     overflow: hidden;
     display: flex; flex-direction: column;
   }
-  .ecran { display: none; flex: 1; flex-direction: column; overflow-y: auto; padding: 14px 14px calc(14px + env(safe-area-inset-bottom)); position: relative; z-index: 1; }
+  .ecran { display: none; flex: 1; flex-direction: column; overflow-y: auto; padding: calc(12px + env(safe-area-inset-top)) 14px calc(16px + env(safe-area-inset-bottom)); position: relative; z-index: 1; }
   .ecran.actif { display: flex; }
-  h1 { font-size: 30px; margin: 6px 0 0; line-height: 1.05; letter-spacing: -0.5px; }
-  h2 { font-size: 22px; margin: 8px 0; }
-  .script { font-family: "Brush Script MT", "Segoe Script", cursive; color: var(--orange); font-size: 26px; }
-  .petit { font-size: 13px; opacity: .8; }
+  .script { font-family: "Kaushan Script", "Brush Script MT", cursive; color: var(--orange); }
+  h1, h2, h3 { font-family: "DM Serif Display", Georgia, serif; font-weight: 400; margin: 0; line-height: 1.05; }
+  h2 { font-size: 30px; }
+  h3 { font-size: 22px; margin-top: 12px; }
+  .petit { font-size: 14px; opacity: .85; }
   .btn {
     display: block; width: 100%;
-    border: none; border-radius: 14px;
+    border: none; border-radius: 16px;
     background: var(--bleu); color: white;
-    font-size: 18px; font-weight: 700;
+    font-family: inherit; font-size: 18px; font-weight: 900;
     padding: 14px; margin: 8px 0;
     cursor: pointer;
-    box-shadow: 0 3px 0 #1B2873;
+    box-shadow: 0 4px 0 var(--bleu-nuit);
   }
-  .btn:active { transform: translateY(2px); box-shadow: 0 1px 0 #1B2873; }
-  .btn.orange { background: var(--orange); box-shadow: 0 3px 0 #B0602A; }
-  .btn.sauge { background: var(--sauge-fonce); box-shadow: 0 3px 0 #4E654C; }
-  .btn.gris { background: #9AA0B5; box-shadow: 0 3px 0 #6C7186; }
+  .btn:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--bleu-nuit); }
+  .btn.orange { background: var(--orange); box-shadow: 0 4px 0 #A95C24; }
+  .btn.sauge { background: var(--sauge-fonce); box-shadow: 0 4px 0 #4E654C; }
+  .btn.gris { background: #A7A194; box-shadow: 0 4px 0 #7B7568; }
   .btn:disabled { opacity: .45; }
   .carte {
-    background: white; border: 2px solid var(--bleu); border-radius: 16px;
-    padding: 12px; margin: 8px 0;
+    background: white; border: 2px solid var(--bleu); border-radius: 18px;
+    padding: 12px 14px; margin: 8px 0;
   }
   .carte.choix { cursor: pointer; }
-  .carte.choix.sel { background: var(--bleu-clair); border-width: 3px; }
-  .carte.bloque { opacity: .45; }
+  .carte.choix.sel { background: #FFF1DF; border: 3px solid var(--orange); }
+  .carte.bloque { opacity: .5; }
   .ligne { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .argent { font-weight: 900; font-variant-numeric: tabular-nums; }
+  .etoiles { color: var(--moutarde); font-size: 18px; letter-spacing: 1px; }
 
-  /* Neige */
   #neige { position: absolute; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
-  .flocon { position: absolute; top: -20px; color: #C9D3F2; animation: tombe linear infinite; font-size: 14px; }
+  .flocon { position: absolute; top: -20px; color: #CBD5F3; animation: tombe linear infinite; }
   @keyframes tombe { to { transform: translateY(110vh) rotate(360deg); } }
+  @media (prefers-reduced-motion: reduce) { .flocon { display: none; } }
 
-  /* Titre */
-  .camion {
-    position: relative; margin: 14px auto 6px; width: 260px; height: 150px;
-  }
-  .remorque {
-    position: absolute; left: 0; right: 0; top: 18px; height: 108px;
-    background: white; border: 3px solid var(--bleu); border-radius: 10px;
-    overflow: hidden;
-  }
-  .remorque .tache1 { position: absolute; left: -18px; top: 52px; width: 60px; height: 50px; border-radius: 50%; background: var(--orange); }
-  .remorque .tache2 { position: absolute; right: -16px; top: 30px; width: 54px; height: 48px; border-radius: 50%; background: var(--moutarde); }
-  .remorque .fenetre { position: absolute; left: 34px; right: 34px; top: 10px; height: 46px; background: #F4E6C8; border: 2px solid var(--sauge-fonce); border-radius: 4px; display:flex; align-items:flex-end; justify-content:center; gap: 20px; font-size: 26px; }
-  .remorque .nom { position: absolute; left: 0; right: 0; bottom: 8px; text-align: center; font-weight: 800; font-size: 14px; letter-spacing: 1px; }
-  .toit-neige { position: absolute; left: -4px; right: -4px; top: 8px; height: 16px; background: white; border-radius: 10px 10px 4px 4px; box-shadow: 0 2px 0 #E4E9F7; z-index: 2; }
-  .guirlande { position: absolute; left: 8px; right: 8px; top: 24px; height: 10px; z-index: 3; display:flex; justify-content: space-between; }
-  .guirlande span { width: 8px; height: 8px; border-radius: 50%; animation: clignote 1s infinite alternate; }
-  @keyframes clignote { from { opacity: .3; } to { opacity: 1; } }
-  .roue { position: absolute; bottom: 4px; width: 34px; height: 34px; border-radius: 50%; background: #333; border: 6px solid #777; }
+  .titre { text-align: center; }
+  .titre .script { font-size: 26px; }
+  .titre h1 { font-size: 52px; letter-spacing: -1px; }
+  .titre .sous { font-family: "Kaushan Script", cursive; color: var(--bleu); font-size: 24px; margin-top: -4px; }
+  .badge-noel { display: inline-block; margin-top: 6px; background: var(--rouge); color: white; font-weight: 900; font-size: 13px; padding: 3px 12px; border-radius: 20px; }
+  #camion-titre svg { width: 100%; height: auto; display: block; }
+  .persos { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .persos .carte { text-align: center; padding: 8px; margin: 0; }
+  .persos .portrait svg { width: 100%; max-width: 140px; height: auto; }
+  .persos b { font-family: "DM Serif Display", serif; font-weight: 400; font-size: 24px; display: block; }
 
-  /* Choix personnage */
-  .perso { display: flex; gap: 10px; }
-  .perso .carte { flex: 1; text-align: center; }
-  .avatar { font-size: 46px; line-height: 1; }
+  /* SERVICE */
+  #ecran-service { padding: 0; overflow-y: auto; background: var(--creme2); }
+  .hud {
+    display: flex; justify-content: space-between; align-items: center;
+    background: var(--bleu); color: white; font-weight: 900; font-size: 17px;
+    padding: calc(6px + env(safe-area-inset-top)) 12px 6px;
+  }
+  .hud .horloge { font-variant-numeric: tabular-nums; font-size: 20px; }
+  .hud .rush { color: #FFD27A; animation: clignote .5s infinite alternate; }
+  .hud .pause { background: rgba(255,255,255,.18); border-radius: 10px; padding: 2px 12px; cursor: pointer; }
+  @keyframes clignote { from { opacity: .35; } to { opacity: 1; } }
 
-  /* Service */
-  #ecran-service { padding: 8px 10px calc(8px + env(safe-area-inset-bottom)); overflow: hidden; }
-  .hud { display: flex; justify-content: space-between; align-items: center; font-weight: 700; font-size: 15px; padding: 2px 2px 6px; }
-  .hud .horloge { background: var(--bleu); color: white; padding: 3px 10px; border-radius: 10px; font-variant-numeric: tabular-nums; }
-  .hud .rush { color: var(--rouge); animation: clignote .5s infinite alternate; }
-  .file { display: flex; gap: 6px; min-height: 118px; padding: 4px 0; }
-  .client {
-    flex: 1; max-width: 25%; position: relative;
-    background: white; border: 2px solid var(--sauge-fonce); border-radius: 12px;
-    padding: 4px; text-align: center; cursor: pointer;
-    transition: transform .15s;
+  .dehors { position: relative; height: 142px; overflow: hidden; background: linear-gradient(#1C2A6B 0%, #2B3FA8 70%, #3A4FB8 100%); }
+  .dehors .decor { position: absolute; inset: 0; }
+  .dehors .decor svg { width: 100%; height: 100%; display: block; }
+  .file { position: absolute; left: 0; right: 0; bottom: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; padding: 0 6px; }
+  .client { position: relative; height: 140px; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; cursor: pointer; }
+  .client .perso-svg { width: 60px; height: 78px; transition: transform .15s; }
+  .client.sel .perso-svg { transform: translateY(-4px) scale(1.06); filter: drop-shadow(0 0 6px #FFD27A); }
+  .client .mini-ardoise {
+    position: absolute; top: 4px; left: 2px; right: 2px;
+    background: var(--ardoise); border: 3px solid var(--bois); border-radius: 6px;
+    color: white; text-align: center; padding: 2px 2px 4px;
+    font-size: 15px; line-height: 1.15; min-height: 40px;
   }
-  .client.sel { border: 3px solid var(--orange); transform: translateY(-3px); box-shadow: 0 4px 10px rgba(232,131,58,.35); }
-  .client .tete { font-size: 28px; line-height: 1.1; }
-  .client .commande { font-size: 11px; font-weight: 700; line-height: 1.15; min-height: 26px; }
-  .client .icones { font-size: 15px; line-height: 1.2; }
-  .client .patience { height: 6px; background: #eee; border-radius: 3px; margin-top: 4px; overflow: hidden; }
-  .client .patience div { height: 100%; background: var(--vert); transition: width .2s linear; }
-  .client.special { border-color: var(--rouge); background: #FFF1F0; }
-  .client.vide { border-style: dashed; opacity: .35; cursor: default; }
-  .comptoir {
-    background: #F4E6C8; border: 2px solid var(--sauge-fonce); border-radius: 12px;
-    padding: 6px; margin-top: 4px; display: flex; gap: 6px; align-items: stretch;
+  .client.sel .mini-ardoise { border-color: #FFD27A; box-shadow: 0 0 0 2px #FFD27A; }
+  .client .patience { height: 5px; background: rgba(255,255,255,.25); border-radius: 3px; margin-top: 3px; overflow: hidden; }
+  .client .patience div { height: 100%; }
+  .client .nomplat { font-family: "Caveat", cursive; font-size: 15px; line-height: 1; }
+  .client.vide { cursor: default; }
+
+  .comptoir-bord { height: 12px; background: linear-gradient(#D8AE76, var(--bois-fonce)); border-top: 2px solid #E8C99A; }
+  .interieur { padding: 6px 8px calc(6px + env(safe-area-inset-bottom)); }
+
+  .ligne-commande { display: grid; grid-template-columns: minmax(0, 1fr) 64px; gap: 8px; align-items: stretch; }
+  .ardoise {
+    background: var(--ardoise); color: #F4F1E8; border: 5px solid var(--bois); border-radius: 10px;
+    padding: 2px 10px; min-height: 72px; box-shadow: inset 0 0 12px rgba(0,0,0,.4);
   }
-  .plaques { display: flex; gap: 6px; }
-  .plaque {
-    width: 62px; height: 62px; border-radius: 10px; background: #4A4A4A; border: 3px solid #2E2E2E;
-    position: relative; display: flex; align-items: center; justify-content: center; font-size: 28px; cursor: pointer;
+  .ardoise .t { font-family: "Caveat", cursive; font-size: 22px; color: #FFD27A; line-height: 1.1; }
+  .ardoise .items { font-family: "Caveat", cursive; font-size: 18px; line-height: 1.1; display: flex; flex-wrap: wrap; gap: 0 10px; }
+  .ardoise .items span.ok { color: #8FD39A; text-decoration: line-through; }
+  .moi { background: white; border: 2px solid var(--sauge-fonce); border-radius: 12px; overflow: hidden; display: flex; align-items: flex-end; justify-content: center; }
+  .moi svg { width: 100%; height: auto; }
+
+  .consigne {
+    margin: 6px 0 6px; background: var(--orange); color: white; font-weight: 900;
+    border-radius: 12px; padding: 6px 10px; font-size: 15px; line-height: 1.15; min-height: 36px;
+    display: flex; align-items: center;
   }
-  .plaque .barre { position: absolute; left: 4px; right: 4px; bottom: 4px; height: 6px; background: #222; border-radius: 3px; overflow: hidden; }
-  .plaque .barre div { height: 100%; width: 0; }
-  .plaque.cuit { box-shadow: 0 0 0 3px var(--vert); }
-  .plaque.brule { box-shadow: 0 0 0 3px var(--rouge); filter: grayscale(.6) brightness(.6); }
-  .plaque .label { position: absolute; top: -2px; left: 0; right: 0; font-size: 9px; color: #ddd; text-align: center; }
+  .consigne.ok { background: var(--vert); }
+  .consigne.attention { background: var(--rouge); }
+
+  .ligne-cuisine { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; }
+  .plancha { background: linear-gradient(#5B5B5B, #3A3A3A); border: 3px solid #262626; border-radius: 12px; padding: 4px 6px 6px; color: #EEE; }
+  .plancha .lbl { font-size: 11px; font-weight: 900; letter-spacing: .5px; opacity: .85; text-align: center; margin-bottom: 3px; }
+  .feux { display: grid; gap: 5px; }
+  .feu {
+    position: relative; height: 62px; border-radius: 10px;
+    background: radial-gradient(circle at 50% 60%, #6A6A6A, #2E2E2E);
+    display: flex; flex-direction: column; align-items: center; justify-content: center; cursor: pointer;
+    border: 2px solid #1E1E1E; text-align: center;
+  }
+  .feu .e { font-size: 26px; line-height: 1; }
+  .feu .etat { font-size: 11px; font-weight: 900; margin-top: 2px; line-height: 1.05; }
+  .feu .barre { position: absolute; left: 6px; right: 6px; bottom: 4px; height: 5px; background: #111; border-radius: 3px; overflow: hidden; }
+  .feu .barre div { height: 100%; }
+  .feu.cru { box-shadow: 0 0 12px 1px rgba(232,131,58,.7) inset; }
+  .feu.cuit { border-color: #7CE08F; box-shadow: 0 0 0 3px #3E9B57, 0 0 14px #7CE08F; animation: pulse .6s infinite alternate; }
+  .feu.brule { filter: grayscale(.8) brightness(.6); border-color: var(--rouge); }
+  .feu.vide .etat { opacity: .5; font-weight: 600; }
+  @keyframes pulse { from { transform: scale(1); } to { transform: scale(1.05); } }
+  .vapeur { position: absolute; top: 2px; font-size: 14px; opacity: .7; animation: vap 1s infinite; }
+  @keyframes vap { from { transform: translateY(4px); opacity: .8; } to { transform: translateY(-6px); opacity: 0; } }
+
+  .cote-assiette { display: flex; flex-direction: column; gap: 6px; }
+  .planche { flex: 1; background: linear-gradient(var(--bois), var(--bois-fonce)); border-radius: 14px; padding: 6px; display: flex; align-items: center; justify-content: center; min-height: 64px; }
   .assiette {
-    flex: 1; background: white; border-radius: 50px; border: 3px solid #ddd;
+    width: 100%; min-height: 56px; background: white; border-radius: 50%; border: 4px solid #EDE6D8;
     display: flex; flex-wrap: wrap; align-content: center; justify-content: center;
-    font-size: 22px; min-height: 62px; padding: 4px 10px; gap: 1px;
+    font-size: 24px; padding: 6px 12px; box-shadow: 0 3px 0 rgba(0,0,0,.15);
   }
-  .actions { display: flex; gap: 6px; margin-top: 6px; }
-  .actions .btn { margin: 0; padding: 11px 4px; font-size: 16px; }
-  .ingredients { display: grid; grid-template-columns: repeat(6, 1fr); gap: 5px; margin-top: 6px; }
+  .assiette .vide { font-size: 12px; color: #A79F8F; font-weight: 800; }
+  .boutons-assiette { display: grid; grid-template-columns: 1fr 1.6fr; gap: 6px; }
+  .boutons-assiette .btn { margin: 0; padding: 10px 4px; font-size: 16px; }
+  .btn.servir-pret { animation: pulse .5s infinite alternate; background: var(--vert); box-shadow: 0 4px 0 #2A6E3D; }
+
+  .ingredients { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; margin-top: 6px; }
   .ing {
-    background: white; border: 2px solid var(--bleu); border-radius: 10px;
-    text-align: center; padding: 4px 0 2px; cursor: pointer; position: relative;
+    background: linear-gradient(#F7F7F5, #DADAD6); border: 2px solid #B9B8B2; border-radius: 12px;
+    text-align: center; padding: 3px 0 1px; cursor: pointer; position: relative;
+    transition: opacity .2s, transform .1s;
   }
-  .ing:active { background: var(--bleu-clair); }
-  .ing .e { font-size: 24px; line-height: 1.1; }
-  .ing .n { font-size: 9px; font-weight: 700; line-height: 1.1; height: 20px; display: flex; align-items: center; justify-content: center; padding: 0 1px; }
-  .ing.cuisson { border-color: var(--orange); }
-  .ing.boisson { border-color: var(--sauge-fonce); }
+  .ing:active { transform: scale(.94); }
+  .ing .e { font-size: 22px; line-height: 1.1; }
+  .ing .n { font-size: 9.5px; font-weight: 800; line-height: 1.05; height: 20px; display: flex; align-items: center; justify-content: center; padding: 0 1px; color: #333; }
+  .ing .feu-ico { position: absolute; top: -6px; right: -4px; font-size: 13px; }
+  .ingredients.guide .ing { opacity: .38; }
+  .ingredients.guide .ing.besoin { opacity: 1; border-color: var(--orange); background: #FFF1DF; box-shadow: 0 0 0 2px var(--orange); animation: pulse .7s infinite alternate; }
+  .stocks { margin-top: 5px; font-size: 13px; text-align: center; color: #6B6455; font-weight: 700; }
+
   .bulle {
-    position: absolute; left: 10px; right: 10px; bottom: calc(14px + env(safe-area-inset-bottom));
-    background: var(--ardoise); color: white; border-radius: 14px; padding: 10px 12px;
-    font-size: 14px; z-index: 20; display: none; box-shadow: 0 4px 14px rgba(0,0,0,.3);
+    position: fixed; left: 50%; transform: translateX(-50%); width: min(460px, calc(100% - 20px));
+    bottom: calc(12px + env(safe-area-inset-bottom));
+    background: white; color: var(--bleu); border: 3px solid var(--bleu); border-radius: 18px; padding: 8px 10px 8px 72px;
+    font-size: 15px; font-weight: 700; z-index: 20; display: none; box-shadow: 0 6px 18px rgba(0,0,0,.25); min-height: 66px;
+    pointer-events: none;
   }
-  .bulle b { color: var(--moutarde); }
+  .bulle .tete { position: absolute; left: 4px; bottom: 0; width: 64px; }
+  .bulle .tete svg { width: 100%; height: auto; display: block; }
+  .bulle b { color: var(--orange); }
   .flash {
-    position: absolute; top: 40%; left: 0; right: 0; text-align: center; font-size: 26px; font-weight: 900;
-    pointer-events: none; z-index: 30; animation: monte 1s forwards;
-    text-shadow: 0 2px 0 white, 0 0 8px white;
+    position: fixed; top: 38%; left: 0; right: 0; text-align: center; font-size: 28px; font-weight: 900;
+    pointer-events: none; z-index: 30; animation: monte 1.1s forwards;
+    text-shadow: 0 2px 0 white, 0 0 10px white;
   }
   @keyframes monte { from { opacity: 1; transform: translateY(0); } to { opacity: 0; transform: translateY(-60px); } }
 
-  /* Achats */
-  .achat .ligne { padding: 6px 0; border-bottom: 1px dashed #ccd; }
+  @media (min-height: 760px) {
+    .dehors { height: 172px; } .client { height: 166px; } .client .perso-svg { width: 74px; height: 96px; }
+    .feu { height: 72px; } .ing .e { font-size: 26px; } .ardoise { min-height: 84px; }
+  }
+  .voile { position: fixed; inset: 0; background: rgba(28,42,107,.88); z-index: 40; display: none; align-items: center; justify-content: center; padding: 18px; }
+  .voile .boite { background: var(--creme); border-radius: 22px; padding: 18px; max-width: 440px; width: 100%; max-height: 92%; overflow-y: auto; }
+  .tuto-etape { display: grid; grid-template-columns: 54px 1fr; gap: 10px; align-items: center; margin: 10px 0; font-size: 16px; color: #333; }
+  .tuto-etape .ico { width: 54px; height: 54px; border-radius: 14px; background: white; border: 2px solid var(--bleu); display: flex; align-items: center; justify-content: center; font-size: 28px; }
+  .tuto-etape b { color: var(--bleu); }
+
+  .achat .ligne { padding: 8px 0; border-bottom: 1px dashed #D6CDB8; }
   .achat .ligne:last-child { border-bottom: none; }
-  .qte { display: flex; align-items: center; gap: 6px; }
-  .qte button { width: 38px; height: 38px; border-radius: 50%; border: 2px solid var(--bleu); background: white; color: var(--bleu); font-size: 22px; font-weight: 800; }
-  .qte span { min-width: 26px; text-align: center; font-weight: 800; font-size: 18px; }
-  .argent { font-weight: 800; font-variant-numeric: tabular-nums; }
-  .avis { font-style: italic; background: white; border-left: 4px solid var(--moutarde); padding: 8px 10px; margin: 6px 0; border-radius: 6px; }
-  .titre-fin { font-size: 22px; font-weight: 900; color: var(--orange); text-align: center; margin: 10px 0; }
-  .etoiles { color: var(--moutarde); font-size: 18px; letter-spacing: 1px; }
-  .pause-voile { position: absolute; inset: 0; background: rgba(43,63,168,.85); z-index: 40; display: none; flex-direction: column; justify-content: center; padding: 30px; color: white; text-align: center; }
+  .qte { display: flex; align-items: center; gap: 6px; flex: none; }
+  .qte button { width: 40px; height: 40px; border-radius: 50%; border: 2px solid var(--bleu); background: white; color: var(--bleu); font-size: 22px; font-weight: 900; font-family: inherit; }
+  .qte span { min-width: 26px; text-align: center; font-weight: 900; font-size: 19px; }
+  .avis { font-style: italic; background: white; border-left: 5px solid var(--moutarde); padding: 8px 10px; margin: 6px 0; border-radius: 8px; color: #333; }
+  .surnom { font-family: "Kaushan Script", cursive; font-size: 28px; color: var(--orange); text-align: center; margin: 6px 0; line-height: 1.1; }
+  .dit { display: grid; grid-template-columns: 76px 1fr; gap: 8px; align-items: end; margin-top: 8px; }
+  .dit .parole { background: white; border: 3px solid var(--bleu); border-radius: 16px 16px 16px 2px; padding: 10px; font-weight: 700; margin-bottom: 14px; }
+  .evenement { background: #FFF6DC; border-color: var(--moutarde); }
+  .entete { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
 </style>
 </head>
 <body>
 <div id="app">
   <div id="neige"></div>
 
-  <!-- ÉCRAN TITRE -->
   <section class="ecran actif" id="ecran-titre">
-    <div style="text-align:center">
+    <div class="titre">
       <div class="script">Food truck by</div>
-      <h1>LA GRANGE<br>qui roule…</h1>
-      <div class="petit">Édition Noël 🎄</div>
+      <h1>La Grange</h1>
+      <div class="sous">qui roule…</div>
+      <span class="badge-noel">Édition de Noël</span>
     </div>
-    <div class="camion">
-      <div class="toit-neige"></div>
-      <div class="guirlande" id="guirlande-titre"></div>
-      <div class="remorque">
-        <div class="tache1"></div><div class="tache2"></div>
-        <div class="fenetre"><span>🧔</span><span>👩</span></div>
-        <div class="nom">LA GRANGE · 🎄</div>
-      </div>
-      <div class="roue" style="left:60px"></div>
-      <div class="roue" style="right:60px"></div>
-    </div>
-    <h2 style="text-align:center">Qui tient le camion ce soir ?</h2>
-    <div class="perso">
+    <div id="camion-titre"></div>
+    <h3 style="text-align:center;margin:4px 0 8px">Qui tient le camion ce soir ?</h3>
+    <div class="persos">
       <div class="carte choix" data-perso="maxime">
-        <div class="avatar">🧔</div>
+        <div class="portrait" data-portrait="maxime"></div>
         <b>Maxime</b>
-        <div class="petit">Le chef. Cuisson plus rapide.</div>
+        <div class="petit">Le chef. Cuit tout plus vite.</div>
       </div>
       <div class="carte choix" data-perso="gaelle">
-        <div class="avatar">👩</div>
+        <div class="portrait" data-portrait="gaelle"></div>
         <b>Gaëlle</b>
-        <div class="petit">Le sourire. Clients plus patients.</div>
+        <div class="petit">Le sourire. Les clients patientent plus.</div>
       </div>
     </div>
     <button class="btn orange" id="btn-continuer" style="display:none">Reprendre la saison</button>
     <button class="btn gris" id="btn-reset" style="display:none">Recommencer à zéro</button>
-    <p class="petit" style="text-align:center;margin-top:auto">Un jeu fait pour Maxime et Gaëlle, avec amour et beaucoup de moqueries.</p>
   </section>
 
-  <!-- ÉCRAN MATIN -->
   <section class="ecran" id="ecran-matin">
-    <div class="ligne">
-      <h2 id="matin-titre">Jour 1</h2>
-      <div class="argent" id="matin-argent">0 €</div>
-    </div>
+    <div class="entete"><h2 id="matin-titre">Jour 1</h2><div class="argent" id="matin-argent"></div></div>
     <div class="ligne"><span class="etoiles" id="matin-etoiles"></span><span class="petit" id="matin-perso"></span></div>
-    <div class="carte" id="evenement" style="background:#FFF7E0;border-color:var(--moutarde)"></div>
-    <h3 style="margin:10px 0 2px">1. Où on se gare ?</h3>
+    <div class="carte evenement" id="evenement"></div>
+    <h3>1. Où on se gare ce soir ?</h3>
     <div id="liste-lieux"></div>
     <button class="btn" id="btn-vers-achats">Faire les courses</button>
   </section>
 
-  <!-- ÉCRAN ACHATS -->
   <section class="ecran" id="ecran-achats">
-    <div class="ligne">
-      <h2>2. Tournée des fournisseurs</h2>
-    </div>
-    <p class="petit" style="margin:0">Tout est frais : ce qui n'est pas vendu ce soir est perdu. Les boissons, elles, sont toujours en stock.</p>
+    <h2>2. Tournée des fournisseurs</h2>
+    <p class="petit" style="margin:6px 0 0">Tout est frais : ce qui n'est pas vendu ce soir est perdu. Les boissons sont toujours en stock.</p>
     <div class="carte achat" id="liste-achats"></div>
     <div class="carte">
-      <div class="ligne"><span>Place du jour</span><span class="argent" id="achat-place"></span></div>
+      <div class="ligne"><span>Place du soir</span><span class="argent" id="achat-place"></span></div>
       <div class="ligne"><span>Courses</span><span class="argent" id="achat-total"></span></div>
-      <div class="ligne"><b>Il restera</b><b class="argent" id="achat-reste"></b></div>
+      <div class="ligne"><b>Il restera en caisse</b><b class="argent" id="achat-reste"></b></div>
     </div>
-    <p class="petit" id="achat-conseil"></p>
-    <button class="btn orange" id="btn-ouvrir">Ouvrir le camion ! 🔥</button>
+    <div class="dit"><div id="achat-tete"></div><div class="parole" id="achat-conseil"></div></div>
+    <button class="btn orange" id="btn-ouvrir">Ouvrir le camion !</button>
     <button class="btn gris" id="btn-retour-matin">Retour</button>
   </section>
 
-  <!-- ÉCRAN SERVICE -->
   <section class="ecran" id="ecran-service">
     <div class="hud">
       <span class="horloge" id="horloge">18:30</span>
       <span id="hud-alerte"></span>
-      <span class="argent" id="hud-argent">0 €</span>
-      <span id="btn-pause" style="font-size:22px;cursor:pointer">⏸️</span>
+      <span class="argent" id="hud-argent"></span>
+      <span class="pause" id="btn-pause">❚❚</span>
     </div>
-    <div class="file" id="file"></div>
-    <div class="petit" id="consigne" style="text-align:center;min-height:16px">Touche un client pour prendre sa commande.</div>
-    <div class="comptoir">
-      <div class="plaques" id="plaques"></div>
-      <div class="assiette" id="assiette"></div>
+    <div class="dehors">
+      <div class="decor" id="decor-dehors"></div>
+      <div class="file" id="file"></div>
     </div>
-    <div class="actions">
-      <button class="btn gris" id="btn-poubelle">🗑️ Jeter</button>
-      <button class="btn orange" id="btn-servir">Servir ✅</button>
-    </div>
-    <div class="ingredients" id="ingredients"></div>
-    <div class="petit" id="stocks" style="margin-top:6px;text-align:center"></div>
-    <div class="bulle" id="bulle"></div>
-    <div class="pause-voile" id="pause">
-      <h2>Pause clope… euh, pause café ☕</h2>
-      <button class="btn orange" id="btn-reprendre">Reprendre le service</button>
-      <button class="btn gris" id="btn-abandon">Fermer le camion (fin du service)</button>
+    <div class="comptoir-bord"></div>
+    <div class="interieur">
+      <div class="ligne-commande">
+        <div class="ardoise" id="ardoise"></div>
+        <div class="moi" id="moi"></div>
+      </div>
+      <div class="consigne" id="consigne"></div>
+      <div class="ligne-cuisine">
+        <div class="plancha">
+          <div class="lbl">PLANCHA</div>
+          <div class="feux" id="feux"></div>
+        </div>
+        <div class="cote-assiette">
+          <div class="planche"><div class="assiette" id="assiette"></div></div>
+          <div class="boutons-assiette">
+            <button class="btn gris" id="btn-poubelle">Jeter</button>
+            <button class="btn orange" id="btn-servir">Servir</button>
+          </div>
+        </div>
+      </div>
+      <div class="ingredients" id="ingredients"></div>
+      <div class="stocks" id="stocks"></div>
     </div>
   </section>
 
-  <!-- ÉCRAN BILAN -->
   <section class="ecran" id="ecran-bilan">
     <h2 id="bilan-titre">Bilan du soir</h2>
-    <div class="titre-fin" id="bilan-surnom"></div>
+    <div class="petit" id="bilan-lieu"></div>
+    <div class="surnom" id="bilan-surnom"></div>
     <div class="carte" id="bilan-chiffres"></div>
-    <h3 style="margin:8px 0 2px">Ce qu'ils en disent sur Internet</h3>
+    <h3>Ce qu'ils en disent sur Internet</h3>
     <div id="bilan-avis"></div>
-    <div class="avis" id="bilan-collegue" style="border-left-color:var(--orange)"></div>
+    <div class="dit"><div id="bilan-tete"></div><div class="parole" id="bilan-collegue"></div></div>
     <button class="btn orange" id="btn-atelier">L'atelier : améliorer le camion</button>
   </section>
 
-  <!-- ÉCRAN ATELIER -->
   <section class="ecran" id="ecran-atelier">
-    <div class="ligne"><h2>L'atelier</h2><div class="argent" id="atelier-argent"></div></div>
-    <p class="petit" style="margin:0">On réinvestit la recette pour faire grandir la Grange.</p>
+    <div class="entete"><h2>L'atelier</h2><div class="argent" id="atelier-argent"></div></div>
+    <p class="petit" style="margin:6px 0 0">On réinvestit la recette pour faire grandir la Grange.</p>
     <div id="liste-ameliorations"></div>
-    <button class="btn" id="btn-lendemain">Au lit ! Jour suivant 🌙</button>
+    <button class="btn" id="btn-lendemain">Au lit ! Jour suivant</button>
   </section>
 </div>
 
+<div class="bulle" id="bulle"><div class="tete" id="bulle-tete"></div><div id="bulle-texte"></div></div>
+
+<div class="voile" id="tuto">
+  <div class="boite">
+    <h2>Comment on sert</h2>
+    <div class="tuto-etape"><div class="ico">👆</div><div><b>Touche un client</b> : sa commande s'écrit sur l'ardoise.</div></div>
+    <div class="tuto-etape"><div class="ico" style="background:#FFF1DF;border-color:var(--orange)">🍞</div><div>Les ingrédients à prendre <b>clignotent en orange</b>. Touche-les un par un.</div></div>
+    <div class="tuto-etape"><div class="ico" style="background:#3A3A3A;border-color:#222">🥩</div><div><b>La viande, le poulet, les tenders et le Mont d'Or</b> (marqués 🔥) ne vont pas directement dans l'assiette : ils partent d'abord <b>cuire sur la plancha</b>.</div></div>
+    <div class="tuto-etape"><div class="ico" style="background:#3A3A3A;border-color:#3E9B57;box-shadow:0 0 0 3px #3E9B57">✅</div><div>Quand la case de la plancha devient <b>verte et clignote</b>, touche-la : c'est cuit, ça glisse dans l'assiette. Si tu attends trop, <b>ça brûle</b>.</div></div>
+    <div class="tuto-etape"><div class="ico" style="background:var(--vert);color:white;font-size:16px;font-weight:900;border-color:#2A6E3D">OK</div><div>Quand tout est barré sur l'ardoise, touche <b>Servir</b>. La bande orange te dit toujours quoi faire.</div></div>
+    <button class="btn orange" id="btn-tuto-ok">C'est parti !</button>
+  </div>
+</div>
+
+<div class="voile" id="pause">
+  <div class="boite" style="text-align:center">
+    <h2>Pause café</h2>
+    <p class="petit">Le temps est arrêté. Les clients aussi (c'est magique).</p>
+    <button class="btn orange" id="btn-reprendre">Reprendre le service</button>
+    <button class="btn" id="btn-revoir-tuto">Revoir comment on sert</button>
+    <button class="btn gris" id="btn-abandon">Fermer le camion (fin du service)</button>
+  </div>
+</div>
+
 <script>
+{
 "use strict";
+// ======================================================================
+//  DESSINS : Maxime, Gaëlle, les clients, le camion
+// ======================================================================
+let uid = 0;
+const PEAU_MAX = "#E6B595", PEAU_GA = "#F0C6A6";
+
+function svgMaxime(humeur = "content") {
+  const id = "pl" + (uid++);
+  const bouche = humeur === "stress"
+    ? `<path d="M52 83 Q56 80 60 83 Q64 86 68 83" stroke="#6B2A1E" stroke-width="2.2" fill="none" stroke-linecap="round"/>`
+    : `<path d="M50 80 Q60 90 70 80 Q60 84 50 80Z" fill="#fff" stroke="#6B2A1E" stroke-width="1.6"/>`;
+  const yeux = humeur === "content"
+    ? `<path d="M44 59 Q49 54 54 59" stroke="#2A1D14" stroke-width="2.6" fill="none" stroke-linecap="round"/><path d="M66 59 Q71 54 76 59" stroke="#2A1D14" stroke-width="2.6" fill="none" stroke-linecap="round"/>`
+    : `<ellipse cx="49" cy="58" rx="3" ry="3.4" fill="#2A1D14"/><ellipse cx="71" cy="58" rx="3" ry="3.4" fill="#2A1D14"/>`;
+  const sueur = humeur === "stress" ? `<path d="M86 44 q4 7 0 10 q-4 -3 0 -10z" fill="#8FC7F0"/>` : "";
+  return `<svg viewBox="0 0 120 150" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Maxime">
+  <defs><pattern id="${id}" width="10" height="10" patternUnits="userSpaceOnUse">
+    <rect width="10" height="10" fill="#6E4C34"/><rect width="10" height="2.5" fill="#4E3424"/><rect width="2.5" height="10" fill="#4E3424"/>
+    <rect x="5" width="1" height="10" fill="#9B7A56"/><rect y="5" width="10" height="1" fill="#9B7A56"/></pattern></defs>
+  <path d="M6 150 Q8 112 38 103 L82 103 Q112 112 114 150Z" fill="url(#${id})"/>
+  <rect x="51" y="86" width="18" height="20" rx="4" fill="${PEAU_MAX}"/>
+  <path d="M50 102 L60 112 L70 102" fill="#5B3D2A"/>
+  <path d="M36 116 Q60 110 84 116 L88 150 L32 150Z" fill="#9DB59A"/>
+  <path d="M38 116 L48 98" stroke="#E3A33C" stroke-width="5" stroke-linecap="round"/>
+  <path d="M82 116 L72 98" stroke="#E3A33C" stroke-width="5" stroke-linecap="round"/>
+  <circle cx="60" cy="130" r="6.5" fill="#2F3B33" stroke="#fff" stroke-width="1.5"/>
+  <path d="M56 131 l4 -4 l4 4 v3 h-8z" fill="#fff"/>
+  <ellipse cx="33" cy="62" rx="5" ry="8" fill="${PEAU_MAX}"/><ellipse cx="87" cy="62" rx="5" ry="8" fill="${PEAU_MAX}"/>
+  <ellipse cx="60" cy="58" rx="27" ry="33" fill="${PEAU_MAX}"/>
+  <path d="M33 52 Q34 24 60 24 Q86 24 87 52 Q80 34 60 33 Q40 34 33 52Z" fill="#6B4A36" opacity=".55"/>
+  <path d="M33 62 Q34 94 60 96 Q86 94 87 62 Q84 78 76 82 Q60 92 44 82 Q36 78 33 62Z" fill="#6A4128"/>
+  <path d="M44 76 Q52 69 60 73 Q68 69 76 76 Q69 80 60 77 Q51 80 44 76Z" fill="#55321C"/>
+  ${bouche}
+  <path d="M43 50 Q49 46 55 49" stroke="#55321C" stroke-width="3" fill="none" stroke-linecap="round"/>
+  <path d="M65 49 Q71 46 77 50" stroke="#55321C" stroke-width="3" fill="none" stroke-linecap="round"/>
+  ${yeux}
+  <path d="M60 60 Q64 68 58 70" stroke="#B9826A" stroke-width="2" fill="none" stroke-linecap="round"/>
+  ${sueur}
+</svg>`;
+}
+
+function svgGaelle(humeur = "content") {
+  const bouche = humeur === "stress"
+    ? `<path d="M53 79 Q57 76 60 79 Q63 82 67 79" stroke="#8A2F2A" stroke-width="2.2" fill="none" stroke-linecap="round"/>`
+    : `<path d="M48 75 Q60 89 72 75 Q60 80 48 75Z" fill="#fff" stroke="#A23E36" stroke-width="1.8"/>`;
+  const yeux = humeur === "content"
+    ? `<path d="M45 58 Q50 53 55 58" stroke="#2A2A3A" stroke-width="2.6" fill="none" stroke-linecap="round"/><path d="M65 58 Q70 53 75 58" stroke="#2A2A3A" stroke-width="2.6" fill="none" stroke-linecap="round"/>`
+    : `<ellipse cx="50" cy="57" rx="3" ry="3.4" fill="#2A2A3A"/><ellipse cx="70" cy="57" rx="3" ry="3.4" fill="#2A2A3A"/>`;
+  const sueur = humeur === "stress" ? `<path d="M84 42 q4 7 0 10 q-4 -3 0 -10z" fill="#8FC7F0"/>` : "";
+  return `<svg viewBox="0 0 120 150" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Gaëlle">
+  <circle cx="60" cy="18" r="11" fill="#5E3E26"/>
+  <ellipse cx="60" cy="54" rx="29" ry="32" fill="#6E4A2E"/>
+  <path d="M8 150 Q10 112 38 104 L82 104 Q110 112 112 150Z" fill="#1F2A55"/>
+  <rect x="52" y="84" width="16" height="22" rx="4" fill="${PEAU_GA}"/>
+  <path d="M46 102 L60 114 L52 120 L42 106Z" fill="#18214A"/><path d="M74 102 L60 114 L68 120 L78 106Z" fill="#18214A"/>
+  <path d="M60 112 v10" stroke="#18214A" stroke-width="2"/>
+  <rect x="86" y="118" width="7" height="3" rx="1.5" fill="#3E9B57"/>
+  <path d="M38 124 Q60 118 82 124 L86 150 L34 150Z" fill="#9DB59A"/>
+  <path d="M40 124 L46 106" stroke="#87A184" stroke-width="4" stroke-linecap="round"/>
+  <path d="M80 124 L74 106" stroke="#87A184" stroke-width="4" stroke-linecap="round"/>
+  <ellipse cx="36" cy="60" rx="4.5" ry="7" fill="${PEAU_GA}"/><ellipse cx="84" cy="60" rx="4.5" ry="7" fill="${PEAU_GA}"/>
+  <ellipse cx="60" cy="58" rx="24" ry="29" fill="${PEAU_GA}"/>
+  <path d="M35 56 Q36 26 60 26 Q84 26 85 56 Q80 38 66 35 Q58 40 46 40 Q39 44 35 56Z" fill="#6E4A2E"/>
+  <path d="M44 49 Q50 46 55 48" stroke="#5E3E26" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+  <path d="M65 48 Q70 46 76 49" stroke="#5E3E26" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+  ${yeux}
+  <path d="M60 59 Q63 66 58 68" stroke="#C99376" stroke-width="2" fill="none" stroke-linecap="round"/>
+  <ellipse cx="45" cy="70" rx="5" ry="3" fill="#F2A5A0" opacity=".5"/><ellipse cx="75" cy="70" rx="5" ry="3" fill="#F2A5A0" opacity=".5"/>
+  ${bouche}
+  ${sueur}
+</svg>`;
+}
+const portrait = (qui, humeur) => qui === "maxime" ? svgMaxime(humeur) : svgGaelle(humeur);
+
+function hasard(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+const PEAUX = ["#F3D2B8", "#E6B595", "#C98E6A", "#9C6644", "#6E4431", "#F0C6A6"];
+const BONNETS = ["#C8423B", "#2B3FA8", "#E3B23C", "#3E9B57", "#E8833A", "#8C4AA8", "#1F2A55"];
+const MANTEAUX = ["#3D4A5C", "#7A3B3B", "#2E5E4E", "#5B4A7A", "#8A6A3A", "#4A4A4A"];
+const CHEVEUX = ["#2A1D14", "#6E4A2E", "#C9A15A", "#8A3B1F", "#BDBDBD"];
+const lookAleatoire = () => ({ peau: hasard(PEAUX), bonnet: hasard(BONNETS), manteau: hasard(MANTEAUX), echarpe: hasard(BONNETS), cheveux: hasard(CHEVEUX), cheveuxLongs: Math.random() < 0.45 });
+
+function svgClient(c, ratio) {
+  const humeur = c.rupture ? "triste" : ratio > 0.5 ? "ok" : ratio > 0.25 ? "bof" : "colere";
+  const bouche = {
+    ok: `<path d="M24 42 Q30 47 36 42" stroke="#3A1E14" stroke-width="2" fill="none" stroke-linecap="round"/>`,
+    bof: `<path d="M24 44 H36" stroke="#3A1E14" stroke-width="2" stroke-linecap="round"/>`,
+    colere: `<path d="M24 46 Q30 41 36 46" stroke="#3A1E14" stroke-width="2.2" fill="none" stroke-linecap="round"/>`,
+    triste: `<path d="M24 46 Q30 41 36 46" stroke="#3A1E14" stroke-width="2" fill="none" stroke-linecap="round"/>`,
+  }[humeur];
+  const sourcils = humeur === "colere" ? `<path d="M21 31 L27 34 M39 31 L33 34" stroke="#3A1E14" stroke-width="2" stroke-linecap="round"/>` : "";
+  const larme = humeur === "triste" ? `<path d="M37 38 q2 4 0 6 q-2 -2 0 -6z" fill="#8FC7F0"/>` : "";
+  const rouge = humeur === "colere" ? `<circle cx="30" cy="38" r="15" fill="#E04030" opacity=".25"/>` : "";
+  if (c.special) {
+    return `<svg class="perso-svg" viewBox="0 0 60 80" xmlns="http://www.w3.org/2000/svg">
+      <path d="M4 80 Q6 54 30 52 Q54 54 56 80Z" fill="#C8423B"/><rect x="27" y="56" width="6" height="24" fill="#fff"/>
+      <circle cx="30" cy="34" r="15" fill="#F3D2B8"/>
+      <path d="M14 36 Q16 60 30 62 Q44 60 46 36 Q38 44 30 42 Q22 44 14 36Z" fill="#fff"/>
+      <path d="M14 26 Q20 6 44 10 L52 22 Q40 18 14 26Z" fill="#C8423B"/><rect x="12" y="23" width="36" height="7" rx="3.5" fill="#fff"/>
+      <circle cx="53" cy="22" r="4.5" fill="#fff"/>
+      <circle cx="24" cy="33" r="2" fill="#2A1D14"/><circle cx="36" cy="33" r="2" fill="#2A1D14"/>
+      <circle cx="30" cy="38" r="3" fill="#E89A8A"/></svg>`;
+  }
+  const s = c.look;
+  return `<svg class="perso-svg" viewBox="0 0 60 80" xmlns="http://www.w3.org/2000/svg">
+    <path d="M6 80 Q8 56 30 54 Q52 56 54 80Z" fill="${s.manteau}"/>
+    <path d="M16 54 Q30 62 44 54 L44 60 Q30 66 16 60Z" fill="${s.echarpe}"/><rect x="36" y="58" width="6" height="14" rx="2" fill="${s.echarpe}"/>
+    ${s.cheveuxLongs ? `<path d="M15 34 Q12 54 19 56 L21 36Z M45 34 Q48 54 41 56 L39 36Z" fill="${s.cheveux}"/>` : ""}
+    <circle cx="30" cy="38" r="15" fill="${s.peau}"/>
+    ${rouge}
+    <path d="M14 34 Q14 14 30 14 Q46 14 46 34Z" fill="${s.bonnet}"/>
+    <rect x="13" y="29" width="34" height="7" rx="3" fill="${s.bonnet}" stroke="rgba(255,255,255,.5)" stroke-width="1.5"/>
+    <circle cx="30" cy="12" r="5" fill="#fff"/>
+    ${sourcils}
+    <circle cx="24" cy="39" r="2" fill="#2A1D14"/><circle cx="36" cy="39" r="2" fill="#2A1D14"/>
+    ${larme}
+    ${bouche}
+  </svg>`;
+}
+
+function svgCamion() {
+  const lampions = Array.from({ length: 15 }, (_, i) => `<circle cx="${42 + i * 20}" cy="${46 + (i % 2) * 3}" r="4" fill="${["#E8833A","#E3B23C","#C8423B","#3E9B57","#FFF2C0"][i % 5]}"><animate attributeName="opacity" values="1;.35;1" dur="${1 + (i % 3) * .4}s" repeatCount="indefinite"/></circle>`).join("");
+  return `<svg viewBox="0 0 360 250" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Le camion de La Grange qui roule sous la neige, avec Maxime et Gaëlle au comptoir">
+  <ellipse cx="180" cy="234" rx="178" ry="16" fill="#fff"/>
+  <rect x="28" y="40" width="304" height="170" rx="14" fill="#FDFCF8" stroke="#2B3FA8" stroke-width="3"/>
+  <path d="M30 150 Q60 130 86 158 Q100 190 64 206 L42 209 Q30 207 30 196Z" fill="#E8833A"/>
+  <path d="M330 112 Q300 104 296 132 Q294 160 330 166Z" fill="#E3B23C"/>
+  <rect x="58" y="62" width="244" height="92" rx="4" fill="#F3EBDD" stroke="#6E8B6B" stroke-width="3"/>
+  <ellipse cx="250" cy="80" rx="26" ry="22" fill="#E3B23C" opacity=".55"/>
+  <defs><clipPath id="fenetre-camion"><rect x="60" y="64" width="240" height="88"/></clipPath></defs>
+  <g clip-path="url(#fenetre-camion)">
+    <g transform="translate(108 66) scale(.58)">${svgMaxime("content").replace("<svg ", '<svg width="120" height="150" ')}</g>
+    <g transform="translate(184 68) scale(.56)">${svgGaelle("content").replace("<svg ", '<svg width="120" height="150" ')}</g>
+  </g>
+  <path d="M64 72 Q180 60 298 74" stroke="#D9C3A0" stroke-width="7" fill="none" stroke-linecap="round"/>
+  <line x1="104" y1="70" x2="104" y2="80" stroke="#555"/><path d="M90 92 Q104 74 118 92Z" fill="#3E8C8C"/><ellipse cx="104" cy="93" rx="6" ry="3" fill="#FFE7A8"/>
+  <line x1="272" y1="70" x2="272" y2="82" stroke="#555"/><path d="M258 94 Q272 78 286 94Z" fill="#F5F0E3" stroke="#BBB"/><ellipse cx="272" cy="95" rx="6" ry="3" fill="#FFE7A8"/>
+  <rect x="52" y="150" width="256" height="9" rx="3" fill="#C99A62"/>
+  <rect x="70" y="128" width="32" height="22" rx="2" fill="#2F3B33" stroke="#C99A62" stroke-width="2"/>
+  <text x="86" y="138" font-family="Caveat, cursive" font-size="8" fill="#fff" text-anchor="middle">Mayo</text><text x="86" y="146" font-family="Caveat, cursive" font-size="7" fill="#fff" text-anchor="middle">fines herbes</text>
+  <rect x="260" y="128" width="32" height="22" rx="2" fill="#2F3B33" stroke="#C99A62" stroke-width="2"/>
+  <text x="276" y="142" font-family="Caveat, cursive" font-size="8.5" fill="#fff" text-anchor="middle">Cajun !</text>
+  <rect x="24" y="30" width="312" height="18" rx="9" fill="#fff" stroke="#E4E9F7" stroke-width="2"/>
+  ${lampions}
+  <g transform="translate(196 168)">
+    <circle cx="10" cy="10" r="9" fill="#E3B23C"/><path d="M4 18 v-9 l8 -6 l8 6 v9z" fill="#fff" stroke="#2B3FA8" stroke-width="1.5"/>
+    <circle cx="7" cy="20" r="2.4" fill="#2B3FA8"/><circle cx="17" cy="20" r="2.4" fill="#2B3FA8"/>
+    <path d="M22 4 q6 6 2 14" stroke="#6E8B6B" stroke-width="2" fill="none"/>
+    <text x="32" y="14" font-family="Nunito, sans-serif" font-weight="900" font-size="12" fill="#2B3FA8" letter-spacing="1.5">LA GRANGE</text>
+    <text x="46" y="25" font-family="Kaushan Script, cursive" font-size="9" fill="#2B3FA8">qui roule…</text>
+  </g>
+  <path d="M126 210 Q156 176 186 210Z" fill="#2E2E2E"/><circle cx="156" cy="214" r="15" fill="#333"/><circle cx="156" cy="214" r="6" fill="#888"/>
+  <rect x="44" y="208" width="6" height="22" fill="#999"/><rect x="310" y="208" width="6" height="22" fill="#999"/>
+  <g transform="rotate(-4 118 214)">
+    <rect x="86" y="194" width="64" height="40" rx="2" fill="#2F3B33" stroke="#C99A62" stroke-width="3"/>
+    <text x="118" y="208" font-family="Caveat, cursive" font-size="10" fill="#FFD27A" text-anchor="middle">Nos 2 burgers</text>
+    <text x="118" y="220" font-family="Caveat, cursive" font-size="7.5" fill="#fff" text-anchor="middle">Bœuf · Bayou Bun</text>
+  </g>
+  <g transform="translate(318 150)"><path d="M14 0 L28 26 H0Z M14 14 L30 44 H-2Z" fill="#2E6B47"/><rect x="11" y="44" width="6" height="8" fill="#5B3A22"/><circle cx="14" cy="-2" r="3" fill="#E3B23C"/></g>
+</svg>`;
+}
+
+function svgDehors() {
+  const ampoules = Array.from({ length: 22 }, (_, i) => `<circle cx="${i * 19 + 6}" cy="${18 + Math.sin(i / 3.5 * Math.PI) * 6}" r="3" fill="${["#FFD27A","#E8833A","#C8423B","#7CE08F"][i % 4]}"><animate attributeName="opacity" values="1;.4;1" dur="${1.2 + (i % 4) * .3}s" repeatCount="indefinite"/></circle>`).join("");
+  return `<svg viewBox="0 0 400 172" preserveAspectRatio="xMidYMax slice" xmlns="http://www.w3.org/2000/svg">
+    ${ampoules}
+    <g opacity=".5">
+      <path d="M10 120 L40 92 L70 120Z" fill="#7A4A2A"/><rect x="16" y="120" width="48" height="34" fill="#9C6A3E"/><rect x="28" y="128" width="24" height="12" fill="#FFD27A"/>
+      <path d="M300 116 L336 86 L372 116Z" fill="#7A4A2A"/><rect x="306" y="116" width="60" height="38" fill="#9C6A3E"/><rect x="318" y="124" width="36" height="12" fill="#FFD27A"/>
+      <path d="M180 60 L200 30 L220 60 H212 L230 90 H170 L188 60Z" fill="#2E6B47"/><rect x="195" y="90" width="10" height="12" fill="#5B3A22"/>
+    </g>
+    <rect x="0" y="150" width="400" height="22" fill="#EEF2FB"/>
+  </svg>`;
+}
+
 // ======================================================================
 //  DONNÉES DU JEU (le vrai menu de La Grange qui roule, version Noël)
 // ======================================================================
 const INGREDIENTS = {
-  brioche:     { e: "🍞", n: "Brioche Vannet" },
-  steak:       { e: "🥩", n: "Steak smashé", cuisson: 3.0, brule: 4.5, plaque: "plaque" },
-  volaille:    { e: "🍗", n: "Volaille Layau", cuisson: 3.5, brule: 4.5, plaque: "friteuse" },
-  tenders:     { e: "🍤", n: "Tenders", cuisson: 2.5, brule: 4.5, plaque: "friteuse" },
-  montdor:     { e: "🧀", n: "Mont d'Or", cuisson: 4.0, brule: 5.0, plaque: "four" },
-  comte:       { e: "🟨", n: "Fromage du Jura" },
-  oignons:     { e: "🧅", n: "Oignons frits" },
-  pickles:     { e: "🥒", n: "Pickles maison" },
-  salade:      { e: "🥬", n: "Iceberg" },
-  sauce:       { e: "🌶️", n: "Sauce miel-piment" },
-  frites:      { e: "🍟", n: "Frites fraîches" },
-  patates:     { e: "🥔", n: "Pommes de terre" },
-  charcut:     { e: "🥓", n: "Charcuterie" },
-  jus:         { e: "🧃", n: "Jus de pomme bio" },
-  buche:       { e: "🍰", n: "Bûche maison" },
-  cola:        { e: "🥤", n: "Jura Cola", boisson: true },
-  biere:       { e: "🍺", n: "La Nocturne", boisson: true },
-  vinchaud:    { e: "🍷", n: "Vin chaud", boisson: true },
+  brioche:  { e: "🍞", n: "Brioche Vannet" },
+  steak:    { e: "🥩", n: "Steak smashé", cuisson: 3.0, brule: 5, court: "steak" },
+  volaille: { e: "🍗", n: "Volaille Layau", cuisson: 3.5, brule: 5, court: "poulet" },
+  tenders:  { e: "🍤", n: "Tenders", cuisson: 2.5, brule: 5, court: "tenders" },
+  montdor:  { e: "🧀", n: "Mont d'Or", cuisson: 4.0, brule: 5.5, court: "Mont d'Or" },
+  frites:   { e: "🍟", n: "Frites" },
+  comte:    { e: "🟨", n: "Fromage du Jura" },
+  oignons:  { e: "🧅", n: "Oignons frits" },
+  pickles:  { e: "🥒", n: "Pickles" },
+  salade:   { e: "🥬", n: "Iceberg" },
+  sauce:    { e: "🌶️", n: "Sauce miel-piment" },
+  patates:  { e: "🥔", n: "Patates" },
+  charcut:  { e: "🥓", n: "Charcuterie" },
+  jus:      { e: "🧃", n: "Jus de pomme" },
+  buche:    { e: "🍰", n: "Bûche" },
+  cola:     { e: "🥤", n: "Jura Cola", boisson: true },
+  biere:    { e: "🍺", n: "La Nocturne", boisson: true },
+  vinchaud: { e: "🍷", n: "Vin chaud", boisson: true },
 };
 const ORDRE_BOUTONS = ["brioche","steak","volaille","tenders","montdor","frites",
                        "comte","oignons","pickles","salade","sauce","patates",
                        "charcut","jus","buche","cola","biere","vinchaud"];
 
 const PLATS = {
-  burger:  { n: "Burger Bœuf",       prix: 13.5, cout: 4.5, recette: ["brioche","steak","comte","oignons","pickles","frites"], poids: 4 },
-  bayou:   { n: "Bayou Bun",         prix: 13.5, cout: 4.5, recette: ["brioche","volaille","salade","sauce","frites"], poids: 3 },
-  montdor: { n: "Mont d'Or du moment", prix: 12.5, cout: 4.5, recette: ["montdor","patates","charcut"], poids: 3 },
-  enfant:  { n: "Menu enfant",       prix: 8.0,  cout: 2.5, recette: ["tenders","frites","jus"], poids: 1.5 },
-  buche:   { n: "Bûche du moment",   prix: 5.0,  cout: 1.5, recette: ["buche"], poids: 1.5 },
+  burger:  { n: "Burger Bœuf", prix: 13.5, cout: 4.5, recette: ["brioche","steak","comte","oignons","pickles","frites"], poids: 4, icone: "🍔" },
+  bayou:   { n: "Bayou Bun", prix: 13.5, cout: 4.5, recette: ["brioche","volaille","salade","sauce","frites"], poids: 3, icone: "🍗" },
+  montdor: { n: "Mont d'Or chaud", prix: 12.5, cout: 4.5, recette: ["montdor","patates","charcut"], poids: 3, icone: "🧀" },
+  enfant:  { n: "Menu enfant", prix: 8.0, cout: 2.5, recette: ["tenders","frites","jus"], poids: 1.5, icone: "🍤" },
+  buche:   { n: "Bûche du moment", prix: 5.0, cout: 1.5, recette: ["buche"], poids: 1.5, icone: "🍰" },
 };
 const BOISSONS = { cola: 3.0, biere: 4.5, vinchaud: 4.0 };
 
 const LIEUX = [
-  { id: "lons",  n: "Marché de Noël de Lons-le-Saunier", place: 30, clients: 20, patience: 1.0, desc: "Le classique. Des familles, des bonnets, du monde sans folie.", debloque: () => true, txtBloque: "" },
-  { id: "dole",  n: "Marché de Noël de Dole", place: 55, clients: 28, patience: 0.85, desc: "Beaucoup de monde, mais la place coûte cher et les gens sont pressés.", debloque: s => s.jour >= 3, txtBloque: "Disponible à partir du jour 3" },
-  { id: "boite", n: "Repas de fin d'année d'une entreprise", place: 0, clients: 16, patience: 0.7, pourboire: 1.6, desc: "Pas de place à payer, gros pourboires… mais des cadres affamés très impatients.", debloque: s => s.reputation >= 3.5, txtBloque: "Il faut 3,5 étoiles de réputation" },
-  { id: "village", n: "Réveillon du village", place: 20, clients: 24, patience: 1.3, desc: "Ambiance vin chaud et chorale. Les clients sont patients et adorent la bûche.", debloque: s => s.jour >= 5, txtBloque: "Disponible à partir du jour 5", bonusPlat: "buche" },
+  { id: "lons", n: "Marché de Noël de Lons-le-Saunier", place: 30, clients: 18, patience: 1.0, desc: "Le classique. Des familles, des bonnets, du monde sans folie.", debloque: () => true, txtBloque: "" },
+  { id: "dole", n: "Marché de Noël de Dole", place: 55, clients: 26, patience: 0.85, desc: "Beaucoup de monde, mais la place coûte cher et les gens sont pressés.", debloque: s => s.jour >= 3, txtBloque: "Disponible à partir du jour 3" },
+  { id: "boite", n: "Repas de fin d'année d'une entreprise", place: 0, clients: 15, patience: 0.7, pourboire: 1.6, desc: "Pas de place à payer, gros pourboires… mais des cadres affamés très impatients.", debloque: s => s.reputation >= 3.5, txtBloque: "Il faut 3,5 étoiles de réputation" },
+  { id: "village", n: "Réveillon du village", place: 20, clients: 22, patience: 1.3, desc: "Ambiance vin chaud et chorale. Les clients sont patients et adorent la bûche.", debloque: s => s.jour >= 5, txtBloque: "Disponible à partir du jour 5", bonusPlat: "buche" },
 ];
 
 const EVENEMENTS = [
-  { id: "rien",   t: "Soirée calme", d: "Rien de spécial annoncé. Méfiance quand même." },
-  { id: "neige",  t: "Il neige !", d: "Les clients ont froid aux pieds : ils sont 20 % moins patients.", patience: 0.8 },
-  { id: "vin",    t: "Fièvre du vin chaud", d: "Tout le monde veut une boisson chaude en plus (4 € le vin chaud).", boisson: 0.85 },
-  { id: "pere",   t: "Le Père Noël est en ville", d: "Un client très spécial passera ce soir. Pourboire énorme s'il est bien servi.", pereNoel: true },
-  { id: "foule",  t: "Article dans Le Progrès", d: "Un journaliste a parlé de vous : 25 % de clients en plus !", foule: 1.25 },
-  { id: "panne",  t: "Le groupe électrogène tousse", d: "Une seule plaque marche ce soir. Courage.", unePlaque: true },
+  { t: "Soirée calme", d: "Rien de spécial annoncé. Méfiance quand même." },
+  { t: "Il neige !", d: "Les clients ont froid aux pieds : ils sont 20 % moins patients.", patience: 0.8 },
+  { t: "Fièvre du vin chaud", d: "Presque tout le monde veut une boisson chaude en plus (4 € le vin chaud).", boisson: 0.85 },
+  { t: "Le Père Noël est en ville", d: "Un client très spécial passera ce soir. Pourboire énorme s'il est bien servi.", pereNoel: true },
+  { t: "Article dans Le Progrès", d: "Un journaliste a parlé de vous : 25 % de clients en plus !", foule: 1.25 },
+  { t: "Le groupe électrogène tousse", d: "Une seule case de plancha marche ce soir. Courage.", unePlaque: true },
 ];
 
 const AMELIORATIONS = [
-  { id: "plaque3",   n: "Troisième plaque de cuisson", prix: 120, d: "Une plaque de plus pour cuire trois choses en même temps." },
-  { id: "terminal",  n: "Terminal sans contact",      prix: 80,  d: "Plus besoin de chercher la monnaie : les clients patientent 15 % plus longtemps." },
-  { id: "guirlande", n: "Guirlande lumineuse",        prix: 60,  d: "Le camion se voit de loin : 15 % de clients en plus." },
-  { id: "sauce",     n: "Recette secrète de la sauce « La Grange »", prix: 100, d: "+1,50 € sur chaque burger. Le secret est bien gardé (enfin, Maxime en parle à tout le monde)." },
-  { id: "pancarte",  n: "Ardoise « Nos 2 burgers » géante", prix: 70,  d: "Les clients commandent plus de burgers, et laissent 10 % de pourboire en plus." },
+  { id: "plaque3", n: "Plancha plus grande", prix: 120, d: "Une troisième case pour cuire trois choses en même temps." },
+  { id: "terminal", n: "Terminal sans contact", prix: 80, d: "Plus besoin de chercher la monnaie : les clients patientent 15 % plus longtemps." },
+  { id: "guirlande", n: "Guirlande lumineuse", prix: 60, d: "Le camion se voit de loin : 15 % de clients en plus." },
+  { id: "sauce", n: "Recette secrète de la sauce « La Grange »", prix: 100, d: "+1,50 € sur chaque Burger Bœuf. Le secret est bien gardé (enfin, Maxime en parle à tout le monde)." },
+  { id: "pancarte", n: "Ardoise « Nos 2 burgers » géante", prix: 70, d: "Plus de commandes de burgers, et 10 % de pourboire en plus." },
 ];
 
-const TETES = ["🧑","👩","👨","🧓","👵","👴","👧","🧒","👦","🧑‍🦰","👩‍🦱","🧔‍♀️","👱","👨‍🦳","🧑‍🎄","⛄"];
-
-// Répliques chambreuses du collègue (celui qu'on ne joue pas)
 const REPLIQUES = {
-  // ce que Gaëlle dit quand on joue Maxime
-  gaelle: {
-    brule: ["Second de cuisine un jour, second de cuisine toujours…", "On avait dit saisi, pas incinéré.", "Ça sent le Mont d'Or… non, ça sent le pneu.", "Tu veux que je prenne la plaque, chef ?"],
+  gaelle: { // ce que Gaëlle dit quand on joue Maxime
+    brule: ["Second de cuisine un jour, second de cuisine toujours…", "On avait dit saisi, pas incinéré.", "Ça sent le Mont d'Or… non, ça sent le pneu.", "Tu veux que je prenne la plancha, chef ?"],
     erreur: ["C'est pas ce qu'il a commandé. Il a des yeux, lui.", "Tu lis les commandes ou tu les devines ?", "À Dijon aussi tu servais n'importe quoi ?"],
     parti: ["Encore un qui part chez le kebab d'en face.", "Il a attendu tellement longtemps qu'il a pris sa retraite.", "Bravo, on vient de perdre un client et un ami."],
-    bravo: ["Pas mal… pour un garçon.", "Ok, t'as le droit à une bière après le service.", "Le chef Mortet serait presque fier."],
+    bravo: ["Pas mal… pour un garçon.", "Ok, t'as droit à une bière après le service.", "Le chef Mortet serait presque fier."],
     rush: ["19h30, le rush ! Ne panique pas. Enfin… panique un peu.", "Regarde cette file. Respire. Smashe."],
+    ouverture: ["Allez chef, on ouvre ! Moi je regarde, comme d'habitude."],
   },
-  // ce que Maxime dit quand on joue Gaëlle
-  maxime: {
-    brule: ["Ah ben bravo, c'est du charbon de bois maintenant.", "Tu sais qu'on vend des burgers, pas des briquettes ?", "C'est MA plaque, fais-y attention !"],
+  maxime: { // ce que Maxime dit quand on joue Gaëlle
+    brule: ["Ah ben bravo, c'est du charbon de bois maintenant.", "On vend des burgers, pas des briquettes.", "C'est MA plancha, fais-y attention !"],
     erreur: ["C'est un burger, pas une sculpture moderne.", "Il voulait un Bayou, pas une devinette.", "Tranquille, c'est pas comme si j'avais fait l'école hôtelière…"],
     parti: ["Il est parti ? C'était mon meilleur client, en plus.", "Tu lui as fait peur avec ton sourire commercial.", "Encore un qui va mettre une étoile sur Google."],
-    bravo: ["Ok, tu peux rester dans le camion.", "Ça, c'est du service de pro. J'ai bien formé.", "Je retire ce que j'ai dit hier."],
-    rush: ["19h30, rush ! On sourit et on envoie !", "Tout le camping a faim en même temps, c'est une conspiration."],
+    bravo: ["Ok, tu peux rester dans le camion.", "Ça, c'est du service de pro. Je t'ai bien formée.", "Je retire ce que j'ai dit hier."],
+    rush: ["19h30, rush ! On sourit et on envoie !", "Tout le marché a faim en même temps, c'est une conspiration."],
+    ouverture: ["Allez, on ouvre ! Ce soir c'est toi en cuisine. Ne touche pas à mes couteaux."],
   },
 };
 
@@ -376,7 +622,7 @@ const AVIS = {
   top: [
     "« Le Burger Bœuf m'a fait pleurer. De joie. Puis de froid, il neigeait. » ★★★★★",
     "« Service rapide, sourire, sauce secrète. Je reviens demain avec ma belle-mère (désolé). » ★★★★★",
-    "« Meilleur que le restaurant étoilé où j'ai fêté mes 40 ans. Et moins cher. » ★★★★★",
+    "« Meilleur que le restaurant où j'ai fêté mes 40 ans. Et moins cher. » ★★★★★",
   ],
   moyen: [
     "« Bon, mais j'ai eu le temps de lire tout le menu trois fois. » ★★★☆☆",
@@ -391,20 +637,18 @@ const AVIS = {
 };
 
 const SURNOMS = [
-  { min: 0.95, t: "⭐ Chef étoilé du marché de Noël ⭐" },
-  { min: 0.8,  t: "Roi / reine de la plancha" },
-  { min: 0.6,  t: "Honnête cuistot de fête foraine" },
-  { min: 0.4,  t: "Second de cuisine à vie" },
-  { min: 0,    t: "Spécialiste du burger carbonisé" },
+  { min: 0.95, t: "Chef étoilé du marché de Noël" },
+  { min: 0.8, t: "Roi ou reine de la plancha" },
+  { min: 0.6, t: "Honnête cuistot de fête foraine" },
+  { min: 0.4, t: "Second de cuisine à vie" },
+  { min: 0, t: "Spécialiste du burger carbonisé" },
 ];
 
 // ======================================================================
-//  SAUVEGARDE
+//  SAUVEGARDE (même clé que la v1 : les parties en cours restent)
 // ======================================================================
 const CLE = "lagrange-noel-v1";
-function nouvelleSauvegarde(perso) {
-  return { perso, jour: 1, argent: 150, reputation: 3, ameliorations: {}, meilleurJour: 0 };
-}
+const nouvelleSauvegarde = perso => ({ perso, jour: 1, argent: 150, reputation: 3, ameliorations: {}, meilleurJour: 0, tutoVu: false });
 let S = null;
 function sauver() { try { localStorage.setItem(CLE, JSON.stringify(S)); } catch (e) {} }
 function charger() { try { return JSON.parse(localStorage.getItem(CLE)); } catch (e) { return null; } }
@@ -413,13 +657,13 @@ function charger() { try { return JSON.parse(localStorage.getItem(CLE)); } catch
 //  OUTILS
 // ======================================================================
 const $ = id => document.getElementById(id);
-const euros = x => (Math.round(x * 100) / 100).toLocaleString("fr-FR", { minimumFractionDigits: x % 1 ? 2 : 0, maximumFractionDigits: 2 }) + " €";
-const hasard = arr => arr[Math.floor(Math.random() * arr.length)];
+const euros = x => (Math.round(x * 100) / 100).toLocaleString("fr-FR", { minimumFractionDigits: Math.round(x * 100) % 100 ? 2 : 0, maximumFractionDigits: 2 }) + " €";
 const etoiles = r => "★".repeat(Math.round(r)) + "☆".repeat(5 - Math.round(r));
 const collegue = () => S.perso === "maxime" ? "gaelle" : "maxime";
 const nomCollegue = () => S.perso === "maxime" ? "Gaëlle" : "Maxime";
 const nomPerso = () => S.perso === "maxime" ? "Maxime" : "Gaëlle";
-const a = id => !!S.ameliorations[id];
+const a = id => !!(S.ameliorations && S.ameliorations[id]);
+const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
 
 function montrer(id) {
   document.querySelectorAll(".ecran").forEach(e => e.classList.remove("actif"));
@@ -427,7 +671,6 @@ function montrer(id) {
   $(id).scrollTop = 0;
 }
 
-// Petits sons (générés, pas de fichier)
 let audio = null;
 function son(type) {
   try {
@@ -436,40 +679,39 @@ function son(type) {
     const o = audio.createOscillator(), g = audio.createGain();
     o.connect(g); g.connect(audio.destination);
     const cfg = {
-      tap:    [520, 0.05, 0.05, "triangle"],
-      caisse: [880, 0.25, 0.12, "square"],
-      erreur: [160, 0.3, 0.12, "sawtooth"],
-      cuit:   [660, 0.12, 0.08, "sine"],
-      brule:  [110, 0.4, 0.1, "sawtooth"],
+      tap: [520, 0.05, 0.05, "triangle"], caisse: [880, 0.25, 0.1, "square"], erreur: [160, 0.3, 0.1, "sawtooth"],
+      cuit: [660, 0.15, 0.08, "sine"], brule: [110, 0.4, 0.1, "sawtooth"],
     }[type] || [440, .1, .05, "sine"];
     o.type = cfg[3]; o.frequency.setValueAtTime(cfg[0], t);
-    if (type === "caisse") o.frequency.setValueAtTime(cfg[0] * 1.5, t + 0.08);
+    if (type === "caisse" || type === "cuit") o.frequency.setValueAtTime(cfg[0] * 1.5, t + 0.07);
     g.gain.setValueAtTime(cfg[2], t); g.gain.exponentialRampToValueAtTime(0.001, t + cfg[1]);
     o.start(t); o.stop(t + cfg[1]);
   } catch (e) {}
-  if (navigator.vibrate && (type === "erreur" || type === "brule")) navigator.vibrate(80);
+  try { if (navigator.vibrate && (type === "erreur" || type === "brule")) navigator.vibrate(80); } catch (e) {}
 }
 
 function flash(txt, couleur) {
   const d = document.createElement("div");
   d.className = "flash"; d.textContent = txt; d.style.color = couleur || "var(--vert)";
-  $("ecran-service").appendChild(d);
-  setTimeout(() => d.remove(), 1000);
+  document.body.appendChild(d);
+  setTimeout(() => d.remove(), 1100);
 }
 
 let bulleTimer = null;
+function dire(texte, humeur) {
+  $("bulle-tete").innerHTML = portrait(collegue(), humeur || "content");
+  $("bulle-texte").innerHTML = `<b>${nomCollegue()}</b><br>`;
+  $("bulle-texte").appendChild(document.createTextNode(texte));
+  $("bulle").style.display = "block";
+  clearTimeout(bulleTimer);
+  bulleTimer = setTimeout(() => $("bulle").style.display = "none", 3000);
+}
 function parle(cat, force) {
   if (!force && Math.random() > 0.55) return;
-  const txt = hasard(REPLIQUES[collegue()][cat]);
-  const b = $("bulle");
-  b.innerHTML = `<b>${nomCollegue()} :</b> ${txt}`;
-  b.style.display = "block";
-  clearTimeout(bulleTimer);
-  bulleTimer = setTimeout(() => b.style.display = "none", 2800);
+  dire(hasard(REPLIQUES[collegue()][cat]), cat === "bravo" || cat === "ouverture" ? "content" : "stress");
 }
 
-// Neige et guirlande
-(function decor() {
+{
   const n = $("neige");
   for (let i = 0; i < 22; i++) {
     const f = document.createElement("div");
@@ -480,58 +722,51 @@ function parle(cat, force) {
     f.style.animationDelay = (-Math.random() * 12) + "s";
     n.appendChild(f);
   }
-  const g = $("guirlande-titre");
-  const couleurs = ["#E8833A", "#E3B23C", "#C8423B", "#3E9B57", "#2B3FA8"];
-  for (let i = 0; i < 14; i++) {
-    const s = document.createElement("span");
-    s.style.background = couleurs[i % 5];
-    s.style.animationDelay = (i % 3) * 0.3 + "s";
-    g.appendChild(s);
-  }
-})();
+  $("camion-titre").innerHTML = svgCamion();
+  document.querySelectorAll("[data-portrait]").forEach(p => p.innerHTML = portrait(p.dataset.portrait, "content"));
+  $("decor-dehors").innerHTML = svgDehors();
+}
 
 // ======================================================================
 //  ÉCRAN TITRE
 // ======================================================================
+let confirmEnAttente = false;
 function initTitre() {
-  const sauvegarde = charger();
-  if (sauvegarde && sauvegarde.perso) {
+  const sv = charger();
+  if (sv && sv.perso) {
     $("btn-continuer").style.display = "block";
-    $("btn-continuer").textContent = `Reprendre la saison (jour ${sauvegarde.jour}, ${sauvegarde.perso === "maxime" ? "Maxime" : "Gaëlle"})`;
+    $("btn-continuer").textContent = `Reprendre la saison (jour ${sv.jour}, ${sv.perso === "maxime" ? "Maxime" : "Gaëlle"})`;
     $("btn-reset").style.display = "block";
   }
   document.querySelectorAll("[data-perso]").forEach(c => c.onclick = () => {
     const old = charger();
-    if (old && old.perso && !confirmerNouveau()) return;
+    if (old && old.perso && !confirmEnAttente) {
+      confirmEnAttente = true;
+      c.classList.add("sel");
+      flash("Touche encore pour recommencer à zéro", "var(--orange)");
+      setTimeout(() => { confirmEnAttente = false; c.classList.remove("sel"); }, 3000);
+      return;
+    }
     S = nouvelleSauvegarde(c.dataset.perso);
     sauver(); son("tap");
     allerMatin();
   });
-  $("btn-continuer").onclick = () => { S = charger(); son("tap"); allerMatin(); };
-  $("btn-reset").onclick = () => { localStorage.removeItem(CLE); location.reload(); };
-}
-let confirmEnAttente = false;
-function confirmerNouveau() {
-  // Pas de fenêtre "confirm" du navigateur : on demande un deuxième appui.
-  if (confirmEnAttente) return true;
-  confirmEnAttente = true;
-  $("btn-reset").textContent = "Une partie existe : touche encore le perso pour l'écraser";
-  setTimeout(() => { confirmEnAttente = false; $("btn-reset").textContent = "Recommencer à zéro"; }, 3000);
-  return false;
+  $("btn-continuer").onclick = () => { S = charger(); if (S.tutoVu == null) S.tutoVu = false; son("tap"); allerMatin(); };
+  $("btn-reset").onclick = () => { try { localStorage.removeItem(CLE); } catch (e) {} location.reload(); };
 }
 
 // ======================================================================
-//  MATIN : lieu + événement
+//  MATIN
 // ======================================================================
-let J = null; // la journée en cours
+let J = null;
 function allerMatin() {
   const ev = S.jour === 1 ? EVENEMENTS[0] : hasard(EVENEMENTS);
   J = { lieu: null, evenement: ev, achats: {} };
-  $("matin-titre").textContent = `Jour ${S.jour}` + (S.jour <= 10 ? ` / 10` : "");
+  $("matin-titre").textContent = `Jour ${S.jour}` + (S.jour <= 10 ? " sur 10" : "");
   $("matin-argent").textContent = euros(S.argent);
   $("matin-etoiles").textContent = etoiles(S.reputation);
   $("matin-perso").textContent = `Aux commandes : ${nomPerso()}`;
-  $("evenement").innerHTML = `<b>📰 ${ev.t}</b><br><span class="petit">${ev.d}</span>`;
+  $("evenement").innerHTML = `<b>📰 ${ev.t}</b><div class="petit">${ev.d}</div>`;
   const liste = $("liste-lieux");
   liste.innerHTML = "";
   LIEUX.forEach(l => {
@@ -559,6 +794,7 @@ function nbClientsPrevu() {
   let n = J.lieu.clients * (0.7 + S.reputation * 0.1);
   if (J.evenement.foule) n *= J.evenement.foule;
   if (a("guirlande")) n *= 1.15;
+  if (S.jour === 1) n *= 0.8;
   return Math.round(n);
 }
 function allerAchats() {
@@ -568,20 +804,18 @@ function allerAchats() {
     if (J.achats[id] == null) J.achats[id] = Math.round(prevu * p.poids / totalPoids);
   });
   majAchats();
-  $("achat-conseil").textContent = `${nomCollegue()} pense qu'il viendra environ ${prevu} clients ce soir. Mais ${nomCollegue()} se trompe souvent.`;
+  $("achat-tete").innerHTML = portrait(collegue(), "content");
+  $("achat-conseil").textContent = `À mon avis il viendra à peu près ${prevu} clients ce soir. Mais bon, je me trompe souvent.`;
   montrer("ecran-achats");
 }
-function coutAchats() {
-  return Object.entries(J.achats).reduce((s, [id, q]) => s + q * PLATS[id].cout, 0);
-}
+const coutAchats = () => Object.entries(J.achats).reduce((s, [id, q]) => s + q * PLATS[id].cout, 0);
 function majAchats() {
   const liste = $("liste-achats");
   liste.innerHTML = "";
   Object.entries(PLATS).forEach(([id, p]) => {
     const l = document.createElement("div");
     l.className = "ligne";
-    const icones = p.recette.map(i => INGREDIENTS[i].e).join("");
-    l.innerHTML = `<div><b>${p.n}</b><div class="petit">${icones} · vendu ${euros(p.prix)} · coût ${euros(p.cout)}</div></div>
+    l.innerHTML = `<div><b>${p.icone} ${p.n}</b><div class="petit">vendu ${euros(p.prix)}, coûte ${euros(p.cout)}</div></div>
       <div class="qte"><button data-m="${id}">−</button><span>${J.achats[id]}</span><button data-p="${id}">+</button></div>`;
     liste.appendChild(l);
   });
@@ -594,7 +828,7 @@ function majAchats() {
   $("achat-reste").textContent = euros(reste);
   $("achat-reste").style.color = reste < 0 ? "var(--rouge)" : "";
   $("btn-ouvrir").disabled = reste < 0;
-  $("btn-ouvrir").textContent = reste < 0 ? "Pas assez d'argent !" : "Ouvrir le camion ! 🔥";
+  $("btn-ouvrir").textContent = reste < 0 ? "Pas assez d'argent !" : "Ouvrir le camion !";
 }
 $("btn-retour-matin").onclick = () => montrer("ecran-matin");
 $("btn-ouvrir").onclick = () => {
@@ -604,32 +838,32 @@ $("btn-ouvrir").onclick = () => {
 };
 
 // ======================================================================
-//  SERVICE (le cœur du jeu)
+//  SERVICE
 // ======================================================================
-const DUREE = 180;           // secondes réelles pour 18h30 → 21h30
+const DUREE = 180;
 const MAX_FILE = 4;
-let V = null;                // état du service
+let V = null;
 let boucle = null;
 
 function demarrerService() {
   const ev = J.evenement;
-  const nbPlaques = ev.unePlaque ? 1 : (a("plaque3") ? 3 : 2);
+  const nb = ev.unePlaque ? 1 : (a("plaque3") ? 3 : 2);
   V = {
     t: 0, pause: false, fini: false,
     stock: { ...J.achats },
     file: [], selection: null, assiette: [],
-    plaques: Array.from({ length: nbPlaques }, () => null),
-    aVenir: nbClientsPrevu(), prochain: 1.5,
-    recette: 0, pourboires: 0, boissons: 0, servis: 0, ratés: 0, partis: 0, brules: 0, ruptures: 0,
+    feux: Array.from({ length: nb }, () => null),
+    aVenir: nbClientsPrevu(), prochain: 1,
+    recette: 0, pourboires: 0, boissons: 0, servis: 0, rates: 0, partis: 0, brules: 0, ruptures: 0,
     pereNoelFait: !ev.pereNoel, rushAnnonce: false,
+    tutoriel: !S.tutoVu, premierServi: false,
   };
-  V.total = V.aVenir;
   construireBoutons();
-  majService();
+  $("file").innerHTML = ""; $("feux").innerHTML = "";
   montrer("ecran-service");
-  $("bulle").style.display = "none";
-  parle("rush", true);
-  $("bulle").innerHTML = `<b>${nomCollegue()} :</b> ${S.perso === "maxime" ? "Allez chef, on ouvre ! Je m'occupe de rien, comme d'habitude." : "Allez, on ouvre ! Toi tu souris, moi je cuisine… ah non, c'est toi ce soir."}`;
+  majService();
+  if (V.tutoriel) { V.pause = true; $("tuto").style.display = "flex"; }
+  else parle("ouverture", true);
   let dernier = performance.now();
   clearInterval(boucle);
   boucle = setInterval(() => {
@@ -639,54 +873,57 @@ function demarrerService() {
     if (!V.pause && !V.fini) tick(dt);
   }, 100);
 }
+$("btn-tuto-ok").onclick = () => {
+  $("tuto").style.display = "none";
+  S.tutoVu = true; sauver();
+  if (V && !V.fini) { V.pause = false; $("pause").style.display = "none"; parle("ouverture", true); }
+};
 
 function patienceBase() {
-  let p = 30 * J.lieu.patience;
+  let p = 32 * J.lieu.patience;
   if (J.evenement.patience) p *= J.evenement.patience;
   if (S.perso === "gaelle") p *= 1.25;
   if (a("terminal")) p *= 1.15;
-  // ça se corse au fil de la saison
   p *= Math.max(0.65, 1 - (S.jour - 1) * 0.035);
   return p;
 }
-
-function estRush() { return V.t > 50 && V.t < 120; }
+const estRush = () => V.t > 50 && V.t < 120;
+const enApprentissage = () => V.tutoriel && !V.premierServi;
 
 function tick(dt) {
-  V.t += dt;
-  // Arrivée des clients : plus dense pendant le rush (19h30–20h30)
+  // Au tout premier service, le chrono attend que le premier client soit servi
+  const gel = enApprentissage() && V.file.length > 0;
+  if (!gel) V.t += dt;
   V.prochain -= dt;
-  const placeLibre = V.file.length < MAX_FILE;
-  if (V.prochain <= 0 && V.aVenir > 0 && placeLibre && V.t < DUREE - 10) {
+  if (!gel && V.prochain <= 0 && V.aVenir > 0 && V.file.length < MAX_FILE && V.t < DUREE - 10) {
     nouveauClient();
     const restant = Math.max(20, DUREE - 15 - V.t);
     let intervalle = restant / Math.max(1, V.aVenir);
     if (estRush()) intervalle *= 0.55;
-    V.prochain = Math.max(1.2, intervalle * (0.7 + Math.random() * 0.6));
+    V.prochain = Math.max(1.5, intervalle * (0.7 + Math.random() * 0.6));
   }
   if (estRush() && !V.rushAnnonce) { V.rushAnnonce = true; parle("rush", true); }
-  // Patience
   for (const c of [...V.file]) {
+    if (gel && !c.rupture) continue;
     c.patience -= dt;
     if (c.patience <= 0) clientPart(c, c.rupture ? "rupture" : "parti");
   }
-  // Cuisson
-  V.plaques.forEach((p, i) => {
+  V.feux.forEach(p => {
     if (!p) return;
     const ing = INGREDIENTS[p.ing];
-    const vitesse = S.perso === "maxime" ? 1.35 : 1;
-    p.t += dt * vitesse;
-    const etatAvant = p.etat;
+    // pendant l'entraînement, rien ne brûle
+    p.t += dt * (S.perso === "maxime" ? 1.35 : 1);
+    if (enApprentissage()) p.t = Math.min(p.t, ing.cuisson + 0.5);
+    const avant = p.etat;
     if (p.t >= ing.cuisson + ing.brule) p.etat = "brule";
     else if (p.t >= ing.cuisson) p.etat = "cuit";
-    if (etatAvant !== p.etat) {
+    if (avant !== p.etat) {
       if (p.etat === "cuit") son("cuit");
       if (p.etat === "brule") { son("brule"); V.brules++; parle("brule"); }
     }
   });
-  // Fin du service : 21h30 et plus personne dans la file
   if (V.t >= DUREE && V.file.length === 0) return finService();
-  if (V.t >= DUREE + 25) return finService(); // on ferme le rideau quoi qu'il arrive
+  if (V.t >= DUREE + 25) return finService();
   majService();
 }
 
@@ -706,21 +943,20 @@ function nouveauClient() {
   V.aVenir--;
   let special = false;
   if (!V.pereNoelFait && V.t > 70 && Math.random() < 0.35) { special = true; V.pereNoelFait = true; }
-  const plat = choisirPlat();
+  const appr = enApprentissage();
+  const plat = appr ? "burger" : choisirPlat();
   const items = [...PLATS[plat].recette];
   let boisson = null;
-  const probaBoisson = J.evenement.boisson || 0.4;
-  if (Math.random() < probaBoisson) {
+  const proba = J.evenement.boisson || 0.4;
+  if (!appr && Math.random() < proba) {
     boisson = J.evenement.boisson ? (Math.random() < 0.7 ? "vinchaud" : hasard(["cola","biere"])) : hasard(["cola","biere","vinchaud"]);
     items.push(boisson);
   }
+  if (appr && V.stock[plat] <= 0) V.stock[plat] = 1; // le client d'entraînement est offert
   const rupture = V.stock[plat] <= 0;
-  if (!rupture) V.stock[plat]--; // on réserve la portion
+  if (!rupture) V.stock[plat]--;
   const max = patienceBase() * (special ? 0.8 : 1) * (0.85 + Math.random() * 0.3) + items.length * 2;
-  const c = {
-    id: Math.random(), tete: special ? "🎅" : hasard(TETES), plat, boisson, items,
-    patience: rupture ? 2.5 : max, max: rupture ? 2.5 : max, special, rupture,
-  };
+  const c = { id: Math.random(), plat, boisson, items, patience: rupture ? 3 : max, max: rupture ? 3 : max, special, rupture, look: lookAleatoire() };
   V.file.push(c);
   if (!V.selection && !rupture) V.selection = c.id;
   son("tap");
@@ -728,16 +964,16 @@ function nouveauClient() {
 
 function clientPart(c, raison) {
   V.file = V.file.filter(x => x !== c);
-  if (V.selection === c.id) V.selection = V.file.find(x => !x.rupture)?.id ?? null;
+  if (V.selection === c.id) V.selection = (V.file.find(x => !x.rupture) || {}).id || null;
   if (raison === "rupture") {
     V.ruptures++;
     S.reputation = Math.max(0.5, S.reputation - 0.05);
-    flash(`Rupture de ${PLATS[c.plat].n} !`, "var(--rouge)");
-  } else if (raison === "parti") {
-    V.stock[c.plat]++; // portion pas utilisée
+    flash(`Plus de ${PLATS[c.plat].n} !`, "var(--rouge)");
+  } else {
+    V.stock[c.plat]++;
     V.partis++;
     S.reputation = Math.max(0.5, S.reputation - 0.12);
-    flash("Client parti 😤", "var(--rouge)");
+    flash("Client parti !", "var(--rouge)");
     son("erreur");
     parle("parti");
   }
@@ -749,8 +985,9 @@ function construireBoutons() {
   ORDRE_BOUTONS.forEach(id => {
     const ing = INGREDIENTS[id];
     const b = document.createElement("div");
-    b.className = "ing" + (ing.cuisson ? " cuisson" : "") + (ing.boisson ? " boisson" : "");
-    b.innerHTML = `<div class="e">${ing.e}</div><div class="n">${ing.n}</div>`;
+    b.className = "ing";
+    b.dataset.ing = id;
+    b.innerHTML = `${ing.cuisson ? '<span class="feu-ico">🔥</span>' : ""}<div class="e">${ing.e}</div><div class="n">${ing.n}</div>`;
     b.onclick = () => toucheIngredient(id);
     g.appendChild(b);
   });
@@ -760,9 +997,9 @@ function toucheIngredient(id) {
   if (!V || V.pause || V.fini) return;
   const ing = INGREDIENTS[id];
   if (ing.cuisson) {
-    const libre = V.plaques.findIndex(p => p === null);
-    if (libre === -1) { flash("Plus de place sur le feu !", "var(--rouge)"); son("erreur"); return; }
-    V.plaques[libre] = { ing: id, t: 0, etat: "cru" };
+    const libre = V.feux.findIndex(p => p === null);
+    if (libre === -1) { flash("La plancha est pleine !", "var(--rouge)"); son("erreur"); return; }
+    V.feux[libre] = { ing: id, t: 0, etat: "cru" };
     son("tap");
   } else {
     if (V.assiette.length >= 8) { flash("L'assiette déborde !", "var(--rouge)"); return; }
@@ -772,43 +1009,46 @@ function toucheIngredient(id) {
   majService();
 }
 
-function touchePlaque(i) {
-  const p = V.plaques[i];
-  if (!p) return;
-  if (p.etat === "cru") { flash("Pas encore cuit !", "var(--orange)"); son("erreur"); return; }
+function toucheFeu(i) {
+  const p = V.feux[i];
+  if (!p || V.pause || V.fini) return;
+  if (p.etat === "cru") { flash("Pas encore cuit, patience !", "var(--orange)"); return; }
   if (p.etat === "brule") {
-    V.plaques[i] = null;
-    flash("À la poubelle 🔥", "var(--rouge)");
+    V.feux[i] = null;
+    flash("À la poubelle !", "var(--rouge)");
     S.argent -= 1.5;
   } else {
     if (V.assiette.length >= 8) { flash("L'assiette déborde !", "var(--rouge)"); return; }
     V.assiette.push(p.ing);
-    V.plaques[i] = null;
+    V.feux[i] = null;
     son("tap");
   }
   majService();
 }
 
-function compare(a, b) {
-  if (a.length !== b.length) return false;
-  const x = [...a].sort().join(","), y = [...b].sort().join(",");
-  return x === y;
+function analyse(c) {
+  const manque = [...c.items];
+  const intrus = [];
+  V.assiette.forEach(x => { const k = manque.indexOf(x); if (k >= 0) manque.splice(k, 1); else intrus.push(x); });
+  return { manque, intrus };
 }
 
 $("btn-poubelle").onclick = () => {
-  if (!V.assiette.length) return;
+  if (!V || !V.assiette.length) return;
   V.assiette = []; son("erreur"); majService();
 };
 
 $("btn-servir").onclick = () => {
+  if (!V || V.pause || V.fini) return;
   const c = V.file.find(x => x.id === V.selection);
   if (!c) { flash("Choisis d'abord un client", "var(--orange)"); return; }
   if (!V.assiette.length) { flash("L'assiette est vide !", "var(--orange)"); return; }
-  if (compare(V.assiette, c.items)) {
+  const { manque, intrus } = analyse(c);
+  if (!manque.length && !intrus.length) {
     let prix = PLATS[c.plat].prix;
-    if (a("sauce") && (c.plat === "burger")) prix += 1.5;
+    if (a("sauce") && c.plat === "burger") prix += 1.5;
     const boisson = c.boisson ? BOISSONS[c.boisson] : 0;
-    const vitesse = c.patience / c.max; // 1 = servi tout de suite
+    const vitesse = c.patience / c.max;
     let tip = vitesse > 0.6 ? 2 : vitesse > 0.3 ? 1 : 0;
     if (J.lieu.pourboire) tip *= J.lieu.pourboire;
     if (a("pancarte")) tip *= 1.1;
@@ -817,17 +1057,20 @@ $("btn-servir").onclick = () => {
     V.recette += prix + boisson;
     V.boissons += boisson;
     V.pourboires += tip;
-    S.argent += prix + boisson * 0.7 + tip; // 30 % de la boisson = coût d'achat
+    S.argent += prix + boisson * 0.7 + tip;
     V.servis++;
+    const etaitAppr = enApprentissage();
+    V.premierServi = true;
     S.reputation = Math.min(5, S.reputation + (vitesse > 0.5 ? 0.06 : 0.02));
     V.file = V.file.filter(x => x !== c);
-    V.selection = V.file.find(x => !x.rupture)?.id ?? null;
+    V.selection = (V.file.find(x => !x.rupture) || {}).id || null;
     V.assiette = [];
     son("caisse");
-    flash(c.special ? `Ho ho ho ! +${euros(tip)} 🎁` : `+${euros(prix + boisson + tip)}`, "var(--vert)");
-    if (vitesse > 0.6) parle("bravo");
+    flash(c.special ? `Ho ho ho ! +${euros(tip)} de pourboire` : `+${euros(prix + boisson + tip)}`, "var(--vert)");
+    if (etaitAppr) dire("Premier client servi ! Maintenant le chrono tourne pour de vrai, et ça peut brûler.", "content");
+    else if (vitesse > 0.6) parle("bravo");
   } else {
-    V.ratés++;
+    V.rates++;
     V.assiette = [];
     S.argent -= 2;
     c.patience = Math.max(1, c.patience - 5);
@@ -839,66 +1082,141 @@ $("btn-servir").onclick = () => {
   majService();
 };
 
+// La bande orange : ce que le joueur doit faire maintenant
+function consigne(c) {
+  if (!c) {
+    if (V.file.some(x => !x.rupture)) return ["👆 Touche un client pour prendre sa commande", ""];
+    if (V.t >= DUREE) return ["La soirée se termine…", ""];
+    return ["En attente de clients… Prépare-toi !", ""];
+  }
+  const { manque, intrus } = analyse(c);
+  if (intrus.length) return [`Oups, « ${INGREDIENTS[intrus[0]].n} » n'est pas dans la commande : touche Jeter`, "attention"];
+  if (V.feux.some(p => p && p.etat === "brule")) return ["Ça a brûlé ! Touche la case grise de la plancha pour la vider", "attention"];
+  const aCuire = manque.filter(x => INGREDIENTS[x].cuisson);
+  for (const x of aCuire) {
+    const p = V.feux.find(f => f && f.ing === x);
+    if (p && p.etat === "cuit") return [`✅ ${cap(INGREDIENTS[x].court)} cuit ! Touche la case verte de la plancha`, "ok"];
+  }
+  for (const x of aCuire) {
+    if (!V.feux.some(f => f && f.ing === x)) return [`🔥 Touche « ${INGREDIENTS[x].n} » pour le mettre à cuire sur la plancha`, ""];
+  }
+  const froid = manque.filter(x => !INGREDIENTS[x].cuisson);
+  if (froid.length) return [`Ajoute dans l'assiette : ${froid.map(x => INGREDIENTS[x].n).join(", ")}`, ""];
+  if (aCuire.length) return [`⏳ Le ${INGREDIENTS[aCuire[0]].court} cuit… quand sa case devient verte, touche-la`, ""];
+  return ["Tout y est ! Touche SERVIR", "ok"];
+}
+
 function majService() {
-  // horloge 18:30 → 21:30
   const minutes = Math.min(180, Math.floor(V.t / DUREE * 180));
   const h = 18 + Math.floor((30 + minutes) / 60), m = (30 + minutes) % 60;
   $("horloge").textContent = `${h}:${String(m).padStart(2, "0")}`;
-  $("hud-alerte").innerHTML = estRush() ? '<span class="rush">🔥 RUSH</span>' : (V.t >= DUREE ? "Dernières commandes" : "");
+  $("hud-alerte").innerHTML = estRush() ? '<span class="rush">RUSH !</span>' : (V.t >= DUREE ? "Dernières commandes" : (enApprentissage() ? "Entraînement" : ""));
   $("hud-argent").textContent = euros(S.argent);
 
-  // file
+  // File de clients : 4 places fixes, mises à jour sur place (sinon les touches se perdent)
   const f = $("file");
-  f.innerHTML = "";
+  if (f.children.length !== MAX_FILE) {
+    f.innerHTML = "";
+    for (let i = 0; i < MAX_FILE; i++) {
+      const d = document.createElement("div");
+      d.onclick = () => { const c = V.file[i]; if (!c || c.rupture || V.pause) return; V.selection = c.id; son("tap"); majService(); };
+      f.appendChild(d);
+    }
+  }
   for (let i = 0; i < MAX_FILE; i++) {
     const c = V.file[i];
-    const d = document.createElement("div");
-    if (!c) { d.className = "client vide"; d.innerHTML = '<div class="tete">·</div>'; f.appendChild(d); continue; }
-    d.className = "client" + (c.id === V.selection ? " sel" : "") + (c.special ? " special" : "");
+    const d = f.children[i];
+    if (!c) { if (d.dataset.k !== "vide") { d.className = "client vide"; d.innerHTML = ""; d.dataset.k = "vide"; } continue; }
     const ratio = Math.max(0, c.patience / c.max);
-    const couleur = ratio > 0.5 ? "var(--vert)" : ratio > 0.25 ? "var(--moutarde)" : "var(--rouge)";
-    const humeur = c.rupture ? "😢" : ratio > 0.5 ? "" : ratio > 0.25 ? "😐" : "😡";
-    d.innerHTML = `<div class="tete">${c.tete}${humeur ? `<span style="font-size:14px">${humeur}</span>` : ""}</div>
-      <div class="commande">${c.rupture ? "Plus de " + PLATS[c.plat].n + " ?!" : PLATS[c.plat].n}${c.boisson ? " + " + INGREDIENTS[c.boisson].n : ""}</div>
-      <div class="icones">${c.rupture ? "❌" : c.items.map(x => INGREDIENTS[x].e).join("")}</div>
-      <div class="patience"><div style="width:${ratio * 100}%;background:${couleur}"></div></div>`;
-    if (!c.rupture) d.onclick = () => { V.selection = c.id; son("tap"); majService(); };
-    f.appendChild(d);
-  }
-  const sel = V.file.find(x => x.id === V.selection);
-  $("consigne").textContent = sel
-    ? `${sel.special ? "Le Père Noël" : "Commande"} : ${sel.items.map(x => INGREDIENTS[x].n).join(", ")}`
-    : (V.file.length ? "Touche un client pour prendre sa commande." : (V.aVenir > 0 && V.t < DUREE ? "En attente de clients…" : "La soirée se termine…"));
-
-  // plaques
-  const pl = $("plaques");
-  pl.innerHTML = "";
-  V.plaques.forEach((p, i) => {
-    const d = document.createElement("div");
-    d.className = "plaque" + (p ? " " + p.etat : "");
-    if (p) {
-      const ing = INGREDIENTS[p.ing];
-      let pct, coul;
-      if (p.etat === "cru") { pct = p.t / ing.cuisson * 100; coul = "var(--moutarde)"; }
-      else if (p.etat === "cuit") { pct = 100 - (p.t - ing.cuisson) / ing.brule * 100; coul = "var(--vert)"; }
-      else { pct = 100; coul = "var(--rouge)"; }
-      d.innerHTML = `<span class="label">${p.etat === "cru" ? "cuisson…" : p.etat === "cuit" ? "PRÊT !" : "brûlé"}</span>${p.etat === "brule" ? "💨" : ing.e}<div class="barre"><div style="width:${pct}%;background:${coul}"></div></div>`;
-    } else {
-      d.innerHTML = `<span class="label">feu ${i + 1}</span>`;
+    const humeur = c.rupture ? "r" : ratio > 0.5 ? "a" : ratio > 0.25 ? "b" : "c";
+    const sel = c.id === V.selection;
+    const k = c.id + humeur + sel;
+    if (d.dataset.k !== k) {
+      d.className = "client" + (sel ? " sel" : "");
+      d.innerHTML = `<div class="mini-ardoise">
+        <div class="nomplat">${c.rupture ? "Y'a plus ?!" : (c.special ? "Père Noël" : PLATS[c.plat].n)}</div>
+        <div>${c.rupture ? "❌" : PLATS[c.plat].icone + (c.boisson ? INGREDIENTS[c.boisson].e : "")}</div>
+        <div class="patience"><div></div></div>
+      </div>${svgClient(c, ratio)}`;
+      d.dataset.k = k;
     }
-    d.onclick = () => touchePlaque(i);
-    pl.appendChild(d);
+    const barre = d.querySelector(".patience div");
+    barre.style.width = (ratio * 100) + "%";
+    barre.style.background = ratio > 0.5 ? "#7CE08F" : ratio > 0.25 ? "#FFD27A" : "#FF7A6E";
+  }
+
+  const c = V.file.find(x => x.id === V.selection);
+  if (c) {
+    const dispo = [...V.assiette];
+    $("ardoise").innerHTML = `<div class="t">${c.special ? "Le Père Noël veut : " : ""}${PLATS[c.plat].n}${c.boisson ? " + " + INGREDIENTS[c.boisson].n : ""}</div>
+      <div class="items">${c.items.map(x => {
+        const k = dispo.indexOf(x);
+        const ok = k >= 0; if (ok) dispo.splice(k, 1);
+        return `<span class="${ok ? "ok" : ""}">${INGREDIENTS[x].e} ${INGREDIENTS[x].n}</span>`;
+      }).join("")}</div>`;
+  } else {
+    $("ardoise").innerHTML = `<div class="t">Commande</div><div class="items"><span>Choisis un client en haut</span></div>`;
+  }
+  const stress = V.file.some(x => !x.rupture && x.patience / x.max < 0.3) || V.feux.some(p => p && p.etat === "brule");
+  const cleMoi = (stress ? "stress" : "content") + S.perso;
+  if ($("moi").dataset.h !== cleMoi) { $("moi").innerHTML = portrait(S.perso, stress ? "stress" : "content"); $("moi").dataset.h = cleMoi; }
+
+  const [txt, style] = consigne(c);
+  const cons = $("consigne");
+  cons.textContent = txt;
+  cons.className = "consigne" + (style ? " " + style : "");
+
+  // Plancha : cases fixes, mises à jour sur place
+  const fx = $("feux");
+  if (fx.children.length !== V.feux.length) {
+    fx.style.gridTemplateColumns = `repeat(${V.feux.length}, minmax(0, 1fr))`;
+    fx.innerHTML = "";
+    V.feux.forEach((_, i) => {
+      const d = document.createElement("div");
+      d.innerHTML = `<span class="vapeur">♨</span><div class="e"></div><div class="etat"></div><div class="barre"><div></div></div>`;
+      d.onclick = () => toucheFeu(i);
+      fx.appendChild(d);
+    });
+  }
+  V.feux.forEach((p, i) => {
+    const d = fx.children[i];
+    const [vap, e, et, barre] = [d.children[0], d.children[1], d.children[2], d.children[3].firstChild];
+    if (!p) {
+      d.className = "feu vide"; vap.style.display = "none"; e.textContent = ""; et.textContent = "vide"; barre.style.width = "0";
+      return;
+    }
+    const ing = INGREDIENTS[p.ing];
+    let pct, coul, etat;
+    if (p.etat === "cru") { pct = p.t / ing.cuisson * 100; coul = "#FFD27A"; etat = "ça cuit…"; }
+    else if (p.etat === "cuit") { pct = 100 - (p.t - ing.cuisson) / ing.brule * 100; coul = "#7CE08F"; etat = "CUIT ! touche"; }
+    else { pct = 100; coul = "#FF7A6E"; etat = "brûlé : touche pour jeter"; }
+    const cls = "feu " + p.etat;
+    if (d.className !== cls) d.className = cls;
+    vap.style.display = p.etat === "cru" ? "" : "none";
+    const em = p.etat === "brule" ? "💨" : ing.e;
+    if (e.textContent !== em) e.textContent = em;
+    if (et.textContent !== etat) et.textContent = etat;
+    barre.style.width = Math.max(0, pct) + "%"; barre.style.background = coul;
   });
 
-  // assiette
-  $("assiette").innerHTML = V.assiette.length ? V.assiette.map(x => INGREDIENTS[x].e).join("") : '<span class="petit">assiette vide</span>';
+  const htmlAss = V.assiette.length ? V.assiette.map(x => INGREDIENTS[x].e).join("") : '<span class="vide">assiette vide</span>';
+  if ($("assiette").dataset.h !== htmlAss) { $("assiette").innerHTML = htmlAss; $("assiette").dataset.h = htmlAss; }
+  $("btn-servir").classList.toggle("servir-pret", txt.startsWith("Tout y est"));
 
-  // stocks
-  $("stocks").textContent = "Stock : " + Object.entries(V.stock).map(([id, q]) => `${PLATS[id].recette.map(i => INGREDIENTS[i].e)[0]}${PLATS[id].n.split(" ")[0]} ${q}`).join(" · ");
+  const grille = $("ingredients");
+  const besoins = new Set();
+  if (c) {
+    analyse(c).manque.forEach(x => { if (!(INGREDIENTS[x].cuisson && V.feux.some(f => f && f.ing === x))) besoins.add(x); });
+  }
+  grille.classList.toggle("guide", !!c);
+  grille.querySelectorAll(".ing").forEach(b => b.classList.toggle("besoin", besoins.has(b.dataset.ing)));
+
+  $("stocks").textContent = "Portions restantes : " + Object.entries(V.stock).map(([id, q]) => `${PLATS[id].icone} ${q}`).join("  ");
 }
 
-$("btn-pause").onclick = () => { V.pause = true; $("pause").style.display = "flex"; };
+$("btn-pause").onclick = () => { if (!V || V.fini) return; V.pause = true; $("pause").style.display = "flex"; };
 $("btn-reprendre").onclick = () => { V.pause = false; $("pause").style.display = "none"; };
+$("btn-revoir-tuto").onclick = () => { $("pause").style.display = "none"; $("tuto").style.display = "flex"; };
 $("btn-abandon").onclick = () => { V.pause = false; $("pause").style.display = "none"; V.file = []; finService(); };
 
 // ======================================================================
@@ -910,45 +1228,43 @@ function finService() {
   clearInterval(boucle);
   $("bulle").style.display = "none";
   const invendus = Object.entries(V.stock).reduce((s, [id, q]) => s + q * PLATS[id].cout, 0);
-  const coutCourses = coutAchats();
-  const benefice = V.recette - V.boissons * 0.3 + V.pourboires - J.lieu.place - coutCourses - V.ratés * 2 - V.brules * 1.5;
-  const clients = V.servis + V.partis + V.ratés * 0 + V.ruptures;
+  const courses = coutAchats();
+  const benefice = V.recette - V.boissons * 0.3 + V.pourboires - J.lieu.place - courses - V.rates * 2 - V.brules * 1.5;
+  const clients = V.servis + V.partis + V.ruptures;
   const reussite = clients ? V.servis / clients : 0;
-  const surnom = SURNOMS.find(s => reussite >= s.min).t;
 
-  $("bilan-titre").textContent = `Bilan du jour ${S.jour} · ${J.lieu.n}`;
-  $("bilan-surnom").textContent = surnom;
+  $("bilan-titre").textContent = `Bilan du jour ${S.jour}`;
+  $("bilan-lieu").textContent = J.lieu.n;
+  $("bilan-surnom").textContent = SURNOMS.find(s => reussite >= s.min).t;
   $("bilan-chiffres").innerHTML = `
-    <div class="ligne"><span>Clients servis</span><b>${V.servis} / ${clients}</b></div>
+    <div class="ligne"><span>Clients servis</span><b>${V.servis} sur ${clients}</b></div>
     <div class="ligne"><span>Partis sans manger</span><b>${V.partis}</b></div>
     <div class="ligne"><span>Ruptures de stock</span><b>${V.ruptures}</b></div>
-    <div class="ligne"><span>Commandes ratées</span><b>${V.ratés}</b></div>
-    <div class="ligne"><span>Trucs brûlés</span><b>${V.brules}</b></div>
-    <hr>
+    <div class="ligne"><span>Commandes ratées</span><b>${V.rates}</b></div>
+    <div class="ligne"><span>Plats brûlés</span><b>${V.brules}</b></div>
+    <hr style="border:none;border-top:1px dashed #D6CDB8">
     <div class="ligne"><span>Ventes</span><b>${euros(V.recette)}</b></div>
     <div class="ligne"><span>Pourboires</span><b>${euros(V.pourboires)}</b></div>
-    <div class="ligne"><span>Place + courses</span><b>−${euros(J.lieu.place + coutCourses)}</b></div>
-    <div class="ligne"><span>Invendus jetés</span><b>${euros(invendus)}</b></div>
-    <div class="ligne"><b>Bénéfice du soir</b><b style="color:${benefice >= 0 ? "var(--vert)" : "var(--rouge)"}">${euros(benefice)}</b></div>
+    <div class="ligne"><span>Place et courses</span><b>−${euros(J.lieu.place + courses)}</b></div>
+    <div class="ligne"><span>Dont invendus jetés</span><b>${euros(invendus)}</b></div>
+    <div class="ligne" style="font-size:19px"><b>Bénéfice du soir</b><b style="color:${benefice >= 0 ? "var(--vert)" : "var(--rouge)"}">${euros(benefice)}</b></div>
     <div class="ligne"><span>Caisse</span><b>${euros(S.argent)}</b></div>
     <div class="ligne"><span>Réputation</span><span class="etoiles">${etoiles(S.reputation)}</span></div>`;
   const cat = reussite >= 0.85 ? "top" : reussite >= 0.55 ? "moyen" : "nul";
   const avis = [...AVIS[cat]].sort(() => Math.random() - 0.5).slice(0, 2);
   $("bilan-avis").innerHTML = avis.map(x => `<div class="avis">${x}</div>`).join("");
-  const mot = cat === "top" ? hasard(REPLIQUES[collegue()].bravo) : cat === "moyen" ? "On a connu pire. On a connu mieux aussi." : hasard(REPLIQUES[collegue()].erreur);
-  $("bilan-collegue").innerHTML = `<b>${nomCollegue()} :</b> ${mot}`;
+  let mot = cat === "top" ? hasard(REPLIQUES[collegue()].bravo) : cat === "moyen" ? "On a connu pire. On a connu mieux aussi." : hasard(REPLIQUES[collegue()].erreur);
   S.meilleurJour = Math.max(S.meilleurJour || 0, benefice);
   if (S.argent < 20) {
     S.argent += 100;
-    $("bilan-collegue").innerHTML += `<br><span class="petit">(La caisse était presque vide : ${nomCollegue()} a ressorti 100 € de la tirelire. Ça sera rappelé à chaque repas de famille.)</span>`;
+    mot += " Et la caisse est vide : je ressors 100 € de la tirelire. On en reparlera à chaque repas de famille.";
   }
-  if (S.jour === 10) {
-    $("bilan-collegue").innerHTML += `<br><br><b>🎄 Fin de la saison de Noël !</b> Caisse finale : ${euros(S.argent)}. Meilleur soir : ${euros(S.meilleurJour)}. Vous pouvez continuer à jouer pour battre ce record.`;
-  }
+  if (S.jour === 10) mot += ` Fin de la saison de Noël ! Caisse finale : ${euros(S.argent)}, meilleur soir : ${euros(S.meilleurJour)}. On continue pour battre le record ?`;
+  $("bilan-tete").innerHTML = portrait(collegue(), cat === "nul" ? "stress" : "content");
+  $("bilan-collegue").textContent = mot;
   sauver();
   montrer("ecran-bilan");
 }
-
 $("btn-atelier").onclick = () => { son("tap"); allerAtelier(); };
 
 // ======================================================================
@@ -962,11 +1278,10 @@ function allerAtelier() {
     const deja = a(am.id);
     const d = document.createElement("div");
     d.className = "carte";
-    d.innerHTML = `<div class="ligne"><b>${am.n}</b><span class="argent">${deja ? "✅" : euros(am.prix)}</span></div>
-      <div class="petit">${am.d}</div>`;
+    d.innerHTML = `<div class="ligne"><b>${am.n}</b><span class="argent">${deja ? "Acheté ✅" : euros(am.prix)}</span></div><div class="petit">${am.d}</div>`;
     if (!deja) {
       const b = document.createElement("button");
-      b.className = "btn sauge"; b.style.padding = "8px"; b.style.fontSize = "15px";
+      b.className = "btn sauge"; b.style.padding = "9px"; b.style.fontSize = "15px";
       b.textContent = S.argent >= am.prix ? "Acheter" : "Pas assez d'argent";
       b.disabled = S.argent < am.prix;
       b.onclick = () => { S.argent -= am.prix; S.ameliorations[am.id] = true; sauver(); son("caisse"); allerAtelier(); };
@@ -979,6 +1294,8 @@ function allerAtelier() {
 $("btn-lendemain").onclick = () => { S.jour++; sauver(); son("tap"); allerMatin(); };
 
 initTitre();
+window.__jeu = { get V() { return V; }, get S() { return S; } };
+}
 </script>
 </body>
 </html>
